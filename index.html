@@ -1037,3 +1037,142 @@ class="project-card">
       </div>
     </section>
 
+
+   <!-- EDUCATION -->
+    <section class="section" id="education">
+      <div class="container reveal">
+        <div class="section-label">Academic background</div>
+        <h2 class="section-heading">My <span>Education.</span></h2>
+        <p class="section-intro">
+          Building a strong foundation in engineering, mathematics
+          and computing.
+        </p>
+
+        <div class="education-card">
+          <div class="education-symbol">🎓</div>
+          <div>
+            <h3>Obafemi Awolowo University (OAU)</h3>
+            <p>Computer Engineering</p>
+            <p>Part 1 Student · Ile-Ife, Osun State, Nigeria</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERESTS -->
+    <section class="section">
+      <div class="container reveal">
+        <div class="section-label">Beyond the classroom</div>
+        <h2 class="section-heading">Research & <span>Areas of Interest.</span></h2>
+        <p class="section-intro">
+          I am interested in opportunities that encourage learning,
+          collaboration, discovery and meaningful technological progress.
+        </p>
+
+        <div class="interest-box">
+          <span>Embedded Systems</span>
+          <span>Computational Engineering</span>
+          <span>Intelligent Technologies</span>
+          <span>Engineering Research</span>
+          <span>Programming</span>
+          <span>Technological Innovation</span>
+          <span>Hardware-Software Integration</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="section"
+id="contact">
+      <div class="container reveal">
+        <div class="contact-panel">
+          <div class="section-label">Let's connect</div>
+          <h2>Have an Idea? <span>Let's Talk.</span></h2>
+          <p>
+            I welcome meaningful connections, research opportunities,
+            engineering projects and collaborations that promote learning
+            and innovation.
+          </p>
+
+          <div class="social-links">
+            
+            <a href="https://www.linkedin.com/in/rejoice-adebukola-b146a0454" target="_blank" rel="noopener noreferrer">in &nbsp; LinkedIn</a>
+
+            <!-- This links to your GitHub username -->
+            <a href="https://github.com/rejoiceadebukola1234-bit" target="_blank" rel="noopener noreferrer">◈ &nbsp; GitHub</a>
+
+   <a href="mailto: rejoiceadebukola1234@gmail.com">✉ &nbsp; Email Me</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+   </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <div class="footer-name">REJOICE ADEBUKOLA</div>
+        <span>Learn · Build · Innovate</span>
+      </div>
+      <div>© <span id="year"></span> Rejoice Adebukola. All rights reserved.</div>
+    </div>
+  </footer>
+
+  <a href="#home" class="back-top" aria-label="Back to top">↑</a>
+
+  <script>
+    // Mobile navigation menu
+    const menuToggle = document.getElementById("menuToggle");
+    const navLinks = document.getElementById("navLinks");
+
+    menuToggle.addEventListener("click", () => {
+      const opened = navLinks.classList.toggle("open");
+      menuToggle.setAttribute("aria-expanded", opened);
+      menuToggle.textContent = opened ? "✕" : "☰";
+    });
+
+// Close mobile menu after selecting a section
+    navLinks.querySelectorAll("a").forEach(link => {
+      link.addEventListener("click", () => {
+        navLinks.classList.remove("open");
+        menuToggle.setAttribute("aria-expanded", "false");
+        menuToggle.textContent = "☰";
+      });
+    });
+
+    // Show personal photo when profile.jpg is uploaded
+    const portraitImage = document.getElementById("portraitImage");
+    const portraitFallback = document.getElementById("portraitFallback");
+
+    portraitImage.addEventListener("load", () => {
+      portraitImage.style.opacity = "1";
+      portraitFallback.style.display = "none";
+    });
+
+    portraitImage.addEventListener("error", () => {
+      portraitImage.style.display = "none";
+      portraitFallback.style.display = "grid";
+    });
+
+    // Reveal sections while scrolling
+    const revealObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          revealObserver.unobserve(entry.target);
+        }
+        });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll(".reveal").forEach(element => {
+      revealObserver.observe(element);
+    });
+
+    // Automatically update the copyright year
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+
+</body>
+</html>
