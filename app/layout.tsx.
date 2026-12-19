@@ -1,0 +1,35 @@
+
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Rejoice Adebukola | Computer Engineering",
+  description:
+    "Personal portfolio of Rejoice Adebukola, Computer Engineering student at Obafemi Awolowo University. Exploring technology, embedded systems, programming and engineering research.",
+  keywords: [
+    "Rejoice Adebukola",
+    "Computer Engineering",
+    "OAU",
+    "Embedded Systems",
+    "Python",
+    "Engineering Research"
+  ],
+  authors: [{ name: "Rejoice Adebukola" }],
+  openGraph: {
+    title: "Rejoice Adebukola | Engineering Portfolio",
+    description:
+      "Explore my engineering journey, technical interests and projects.",
+    type: "website"
+  }
+};
+
+export default function RootLayout({
+  children
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="en">
+      <body>{children}</body>
+    </html>
+  );
+}
