@@ -37,6 +37,7 @@ nav button{padding:10px 12px}
 #panel h2,#page h2{font-size:30px;margin-bottom:12px}
 #close{float:right;margin:0 0 8px 8px}
 h3{font-size:19px;margin:20px 0 4px}
+h4{font:600 15px var(--display);color:var(--gold);margin-top:12px}
 p{margin-bottom:10px;overflow-wrap:anywhere}
 ul{padding-left:18px;margin-bottom:10px}
 .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
@@ -95,10 +96,14 @@ let projects=[],updates=[];
 function projectNode(p){
   const d=el('article','',{class:'project'});
   d.append(el('h3',p.title));
-  if(safe(p.image))d.append(el('img','',{src:p.image,alt:'Screenshot of '+p.title,class:'shot'}));
+  const shots=(Array.isArray(p.images)&&p.images.length?p.images:[p.image]).filter(safe);
+  shots.forEach((src,i)=>d.append(el('img','',{src,alt:'Screenshot '+(i+1)+' of '+p.title,class:'shot',loading:'lazy'})));
   d.append(el('p',p.description));
+  for(const [k,h] of [['problem','The problem'],['built','What I built'],['learned','What I learned']])if(p[k])d.append(el('h4',h),el('p',p[k]));
+  if(safe(p.video)&&/\.(mp4|webm)$/i.test(p.video))d.append(el('video','',{src:p.video,controls:'',playsinline:'',preload:'metadata',class:'shot'}));
   if(p.tags)d.append(el('p','Built with '+p.tags));
   const l=el('div','',{class:'links'});
+  if(safe(p.video)&&!/\.(mp4|webm)$/i.test(p.video))l.append(link('Watch video',p.video));
   if(safe(p.live))l.append(link('Open project',p.live));
   if(safe(p.code))l.append(link('View code',p.code));
   if(p.id){const c=el('button','Copy project link');c.onclick=()=>navigator.clipboard.writeText(location.origin+location.pathname+'#project-'+p.id).then(()=>c.textContent='Link copied').catch(()=>c.textContent='Could not copy');l.append(c)}
