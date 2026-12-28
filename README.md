@@ -3,7 +3,7 @@
 A 3D circuit-board portfolio. No build step.
 
 ## Put it online
-Upload `index.html`, `admin.html`, `projects.json`, `vercel.json` and `README.md` to the root of
+Upload `index.html`, `admin.html`, `404.html`, `preview.jpg`, `vercel.json` and `README.md` to the root of
 `rejoice-adebukola-portfolio` (Add file > Upload files > Commit changes). Keep `profile.jpg` there.
 `vercel.json` tells Vercel to serve these files without building the old Next.js app.
 
