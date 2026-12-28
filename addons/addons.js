@@ -95,3 +95,18 @@ const BUILD_LOG = [];
     setTimeout(() => note.remove(), 2000);
   });
 })();
+
+;(() => {
+  let shown = false;
+  const check = () => {
+    if (shown || !/Signals\s+8\s+of\s+8/.test(document.body.innerText)) return;
+    shown = true;
+    const card = document.createElement('div');
+    card.setAttribute('role', 'status');
+    card.style.cssText = 'position:fixed;z-index:10000;left:16px;right:16px;top:30%;max-width:360px;margin:auto;padding:20px;border:2px solid #e7b75a;border-radius:10px;background:#0d2a55;color:#fff;text-align:center';
+    card.innerHTML = '<p>You collected all 8 signals. Thanks for exploring!</p><p><a style="color:#e7b75a" href="mailto:rejoiceadebukola1234@gmail.com">Send me a message</a></p><button style="padding:10px 16px">Close</button>';
+    card.querySelector('button').onclick = () => card.remove();
+    document.body.append(card);
+  };
+  setInterval(check, 1000);
+})();
