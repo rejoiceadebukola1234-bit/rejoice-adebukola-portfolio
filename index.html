@@ -54,6 +54,8 @@ img.shot{width:100%;border-radius:6px;margin-bottom:12px}
 @media(pointer:coarse) and (min-width:800px){header,nav,#hint,#mode,#tools,#panel{zoom:1.7}}
 @media(max-width:500px){nav{gap:4px;padding-left:4px;padding-right:4px}nav button{padding:9px 6px;font-size:12px}}
 #tools a.btn{padding:7px 11px;font-size:13px}
+#extra{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+#intro p{min-height:3.2em}
 </style>
 </head>
 <body>
@@ -64,7 +66,7 @@ img.shot{width:100%;border-radius:6px;margin-bottom:12px}
 </header>
 <div id="hint">Tap the board to drive, or use arrow keys / WASD. Drive to a chip to open it.</div>
 <main id="page" hidden><div></div></main>
-<div id="tools"><button id="tour" hidden>Take the tour</button><button id="share">Share</button><a class="btn" href="cv.pdf" download="Rejoice Adebukola CV.pdf">Download CV</a><button id="sound" hidden>Sound: off</button><button id="theme" hidden>Light board</button><button id="boost" hidden>Boost: off</button><span id="score" role="status"></span></div>
+<div id="tools"><button id="menu" aria-expanded="false">Controls</button><div id="extra" hidden><button id="jump" hidden>Jump</button><button id="view" hidden>Chase camera</button><button id="tour" hidden>Take the tour</button><button id="share">Share</button><a class="btn" href="cv.pdf" download="Rejoice Adebukola CV.pdf">Download CV</a><button id="sound" hidden>Sound: off</button><button id="theme" hidden>Light board</button><button id="boost" hidden>Boost: off</button></div><span id="score" role="status"></span></div>
 <button id="mode">Read as a page</button>
 <nav aria-label="Sections">
   <button data-go="about">About</button><button data-go="skills">Skills</button><button data-go="education">Education</button>
@@ -130,6 +132,10 @@ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
   const k=b.dataset.go;
   if(!page.hidden){page.querySelectorAll('section')[Object.keys(sections).indexOf(k)].scrollIntoView();return}
   window.goTo?window.goTo(k):openSection(k)});
+document.getElementById('menu').onclick=e=>{const x=document.getElementById('extra');x.hidden=!x.hidden;e.currentTarget.setAttribute('aria-expanded',!x.hidden)};
+/* Typed greeting, based on the visitor's time of day. */
+{const line=document.querySelector('#intro p'),h=new Date().getHours(),text=(h<12?'Good morning. ':h<17?'Good afternoon. ':'Good evening. ')+line.textContent;
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){let i=0;line.textContent='';const t=setInterval(()=>{line.textContent=text.slice(0,++i);if(i>=text.length)clearInterval(t)},35)}else line.textContent=text}
 document.getElementById('share').onclick=async e=>{
   const b=e.currentTarget,data={title:'Rejoice Adebukola: portfolio',url:location.origin+location.pathname};
   try{if(navigator.share)await navigator.share(data);else{await navigator.clipboard.writeText(data.url);b.textContent='Link copied'}}
@@ -179,8 +185,10 @@ for(let i=-HALF;i<=HALF;i+=4)for(let j=-HALF;j<=HALF;j+=4)cyl(.14,.04,gold,i,.02
 const name=label('REJOICE ADEBUKOLA',18,3);name.position.set(0,.05,7);scene.add(name);
 
 const clickable=[];
+const chips=[];
 function chip(text,x,z,w,d,data,h=1.2){
   const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+  const halo=new THREE.Mesh(new THREE.PlaneGeometry(w+1.6,d+2.2),new THREE.MeshBasicMaterial({color:0x5ee6ff,transparent:true,opacity:0,depthWrite:false}));halo.rotation.x=-Math.PI/2;halo.position.set(x,.09,z);scene.add(halo);chips.push({g,halo});
   const body=box(w,h,d,black,0,h/2+.2,0,g);body.userData=data;clickable.push(body);
   for(let p=-w/2+.5;p<=w/2-.4;p+=.8){box(.3,.2,.7,silver,p,.2,d/2+.25,g);box(.3,.2,.7,silver,p,.2,-d/2-.25,g)}
   const l=label(text,w*.9,d*.6);l.position.y=h+.22;g.add(l);
@@ -227,6 +235,16 @@ let target=null,arriving=null,near=null,zoom=1;
 /* Guided tour: visit each chip in turn. Any tap, key or menu button stops it. */
 const tourBtn=document.getElementById('tour'),score=document.getElementById('score');
 let timer=null,touring=false;
+/* Dynamic extras: floating particles, light trail, jump and chase camera. */
+const count=250,dust=new Float32Array(count*3);
+for(let i=0;i<count;i++){dust[i*3]=(Math.random()-.5)*HALF*2;dust[i*3+1]=Math.random()*9;dust[i*3+2]=(Math.random()-.5)*HALF*2}
+const dustGeo=new THREE.BufferGeometry();dustGeo.setAttribute('position',new THREE.BufferAttribute(dust,3));
+const dustCloud=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0x9fe8ff,size:.14,transparent:true,opacity:.7}));dustCloud.visible=!calm;scene.add(dustCloud);
+const trail=Array.from({length:26},()=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.25,8,8),new THREE.MeshBasicMaterial({color:0x5ee6ff,transparent:true,opacity:0}));scene.add(m);return{m,life:0}});
+let trailAt=0,trailWait=0,vy=0,chase=false,intro=calm?0:1;
+const jump=()=>{if(rover.position.y<=0){vy=9;window.jumpBeep&&window.jumpBeep()}};
+for(const [id,fn] of [['jump',jump],['view',b=>{chase=!chase;b.textContent=chase?'Top camera':'Chase camera'}]]){const b=document.getElementById(id);b.hidden=false;b.onclick=()=>fn(b)}
+addEventListener('keydown',e=>{if(e.code==='Space'&&page.hidden&&!e.target.closest('button,a,#panel')){e.preventDefault();jump()}});
 window.stopTour=()=>{if(!touring)return;touring=false;clearTimeout(timer);target=arriving=null;tourBtn.textContent='Take the tour'};
 function leg(i){
   const order=['about','skills','education','projects','contact'];
@@ -246,6 +264,7 @@ const bits=[[-6,-2],[6,-2],[-19,-14],[19,-12],[-23,9],[23,9],[-5,15],[0,22]].map
 let audio=null,sound=false,boost=false,light=false;const sparks=[];
 const beep=(f,at=0)=>{if(!sound)return;const o=audio.createOscillator(),v=audio.createGain(),n=audio.currentTime+at;o.type='triangle';o.frequency.value=f;v.gain.setValueAtTime(.12,n);v.gain.exponentialRampToValueAtTime(.001,n+.18);o.connect(v).connect(audio.destination);o.start(n);o.stop(n+.2)};
 const toggle=(id,fn)=>{const b=document.getElementById(id);b.hidden=false;b.onclick=()=>fn(b)};
+window.jumpBeep=()=>beep(740);
 toggle('sound',b=>{sound=!sound;if(sound){audio=audio||new AudioContext();audio.resume();beep(660)}b.textContent='Sound: '+(sound?'on':'off')});
 toggle('boost',b=>{boost=!boost;beep(boost?880:440);b.textContent='Boost: '+(boost?'on':'off')});
 toggle('theme',b=>{light=!light;scene.background.set(light?0x2d5f9e:0x071838);scene.fog.color.copy(scene.background);sun.intensity=light?3:1.8;renderer.toneMappingExposure=light?1.4:1;renderer.toneMapping=light?THREE.LinearToneMapping:THREE.NoToneMapping;b.textContent=light?'Dark board':'Light board'});
@@ -306,11 +325,21 @@ renderer.setAnimationLoop(()=>{
   bits.forEach(b=>{if(!b.visible)return;if(!calm){b.rotation.y+=dt*2;b.position.y=1+.25*Math.sin(t*3+b.position.x)}
     if(Math.hypot(b.position.x-rover.position.x,b.position.z-rover.position.z)<1.5){b.visible=false;got++;beep(500+got*80);if(got===bits.length)celebrate();
       score.textContent=got===bits.length?'All signals collected. Thanks for exploring!':'Signals '+got+' of '+bits.length}});
+  if(rover.position.y>0||vy>0){vy-=26*dt;rover.position.y=Math.max(0,rover.position.y+vy*dt);if(!rover.position.y)vy=0}
+  chips.forEach(({g,halo})=>{const n=Math.max(0,1-Math.hypot(g.position.x-rover.position.x,g.position.z-rover.position.z)/11),k=1-Math.exp(-6*dt);
+    g.position.y+=((calm?0:n*1.6)-g.position.y)*k;halo.material.opacity+=(n*.35-halo.material.opacity)*k});
+  if(!calm){
+    for(let i=1;i<dust.length;i+=3){dust[i]+=dt*.7;if(dust[i]>9)dust[i]=0}dustGeo.attributes.position.needsUpdate=true;
+    trailWait-=dt;if(dir.lengthSq()&&trailWait<0){trailWait=.04;const q=trail[trailAt++%trail.length];q.m.position.copy(rover.position).y+=.4;q.life=1}
+    trail.forEach(q=>{q.life=Math.max(0,q.life-dt*1.4);q.m.material.opacity=q.life*.6;q.m.scale.setScalar(.3+q.life)});
+  }
   const far=zoom*(camera.aspect<1?1.9:1);
-  const want=new THREE.Vector3(rover.position.x,18*far,rover.position.z+20*far);
+  intro=Math.max(0,intro-dt/3);
+  const want=chase?new THREE.Vector3(rover.position.x-Math.sin(rover.rotation.y)*11*zoom,6.5*zoom,rover.position.z-Math.cos(rover.rotation.y)*11*zoom)
+    :new THREE.Vector3(rover.position.x+intro*intro*30,18*far+intro*intro*34,rover.position.z+20*far);
   if(first||calm){camera.position.copy(want);look.copy(rover.position);first=false}
   else{camera.position.lerp(want,1-Math.exp(-4*dt));look.lerp(rover.position,1-Math.exp(-6*dt))}
-  camera.lookAt(look.x,look.y,look.z-3);
+  camera.lookAt(look.x,look.y,look.z-(chase?0:3));
   renderer.render(scene,camera);
 });
 </script>
