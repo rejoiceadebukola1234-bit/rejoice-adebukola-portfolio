@@ -8,6 +8,9 @@
 <meta property="og:title" content="Rejoice Adebukola: a portfolio you can drive around">
 <meta property="og:description" content="Computer engineering at Obafemi Awolowo University. Programming, embedded systems and hardware.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://rejoice-adebukola-portfolio.vercel.app/">
+<meta property="og:image" content="https://rejoice-adebukola-portfolio.vercel.app/preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230d2a5c'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%235ee6ff'/%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -44,6 +47,10 @@ img.shot{width:100%;border-radius:6px;margin-bottom:12px}
 #page>div{max-width:680px;margin:auto}
 #page section{margin-top:44px}
 @media(max-width:700px){#panel{left:10px;right:10px;width:auto;top:auto;height:58%;bottom:72px}header p{font-size:14px}}
+#tools{position:fixed;right:14px;top:14px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+@media(max-width:700px){#tools{top:118px}}
+#score{font:600 13px var(--body);text-shadow:0 1px 6px var(--deep)}
+@media(pointer:coarse) and (min-width:800px){header,nav,#hint,#mode,#tools,#panel{zoom:1.7}}
 </style>
 </head>
 <body>
@@ -54,6 +61,7 @@ img.shot{width:100%;border-radius:6px;margin-bottom:12px}
 </header>
 <div id="hint">Tap the board to drive, or use arrow keys / WASD. Drive to a chip to open it.</div>
 <main id="page" hidden><div></div></main>
+<div id="tools"><button id="tour" hidden>Take the tour</button><button id="share">Share</button><span id="score" role="status"></span></div>
 <button id="mode">Read as a page</button>
 <nav aria-label="Sections">
   <button data-go="about">About</button><button data-go="skills">Skills</button>
@@ -105,7 +113,7 @@ function renderPage(){
   const w=page.firstElementChild;w.replaceChildren(el('h1','Rejoice Adebukola'),el('p','Computer engineering student at Obafemi Awolowo University.'));
   for(const k in sections){const s=el('section');s.append(el('h2',sections[k].title));sections[k].build(s);w.append(s)}
 }
-function setPage(on){page.hidden=!on;panel.hidden=true;['intro','hint'].forEach(i=>document.getElementById(i).hidden=on);
+function setPage(on){window.stopTour&&window.stopTour();page.hidden=!on;panel.hidden=true;['intro','hint','tools'].forEach(i=>document.getElementById(i).hidden=on);
   document.getElementById('mode').textContent=on?'Back to 3D':'Read as a page';if(on)renderPage()}
 document.getElementById('mode').onclick=()=>setPage(page.hidden);
 document.getElementById('close').onclick=()=>panel.hidden=true;
@@ -114,6 +122,11 @@ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
   const k=b.dataset.go;
   if(!page.hidden){page.querySelectorAll('section')[Object.keys(sections).indexOf(k)].scrollIntoView();return}
   window.goTo?window.goTo(k):openSection(k)});
+document.getElementById('share').onclick=async e=>{
+  const b=e.currentTarget,data={title:'Rejoice Adebukola: portfolio',url:location.origin+location.pathname};
+  try{if(navigator.share)await navigator.share(data);else{await navigator.clipboard.writeText(data.url);b.textContent='Link copied'}}
+  catch(err){if(err.name!=='AbortError')b.textContent='Copy the address bar link'}
+};
 const loaded=fetch('projects.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).catch(()=>[])
   .then(d=>{projects=Array.isArray(d)?d.filter(p=>p&&p.title):[];if(!page.hidden)renderPage();return projects});
 /* If 3D never starts (old phone, blocked CDN), show the plain page. */
@@ -201,19 +214,38 @@ const glow=new THREE.PointLight(0x5ee6ff,18,10);glow.position.y=2;rover.add(glow
 rover.rotation.y=Math.PI;
 
 let target=null,arriving=null,near=null,zoom=1;
-window.goTo=k=>{panel.hidden=true;if(calm){rover.position.copy(dock(k));near=k;openSection(k);return}target=dock(k);arriving=()=>{near=k;openSection(k)}};
+/* Guided tour: visit each chip in turn. Any tap, key or menu button stops it. */
+const tourBtn=document.getElementById('tour'),score=document.getElementById('score');
+let timer=null,touring=false;
+window.stopTour=()=>{if(!touring)return;touring=false;clearTimeout(timer);target=arriving=null;tourBtn.textContent='Take the tour'};
+function leg(i){
+  const order=['about','skills','projects','contact'];
+  if(i>=order.length){window.stopTour();return}
+  const k=order[i];panel.hidden=true;
+  const done=()=>{near=k;openSection(k);timer=setTimeout(()=>leg(i+1),6000)};
+  if(calm){rover.position.copy(dock(k));done()}else{target=dock(k);arriving=done}
+}
+tourBtn.hidden=false;
+tourBtn.onclick=()=>{if(touring){window.stopTour();return}touring=true;tourBtn.textContent='Stop the tour';leg(0)};
+document.querySelectorAll('[data-go],#close').forEach(b=>b.addEventListener('click',()=>window.stopTour()));
+addEventListener('keydown',e=>{if(e.key==='Escape')window.stopTour()});
+/* Mini-game: collect the glowing signals. */
+const bits=[[-6,-2],[6,-2],[-19,-14],[19,-12],[-23,9],[23,9],[-8,12],[0,22]].map(([x,z])=>{
+  const b=new THREE.Mesh(new THREE.OctahedronGeometry(.6),mat(0x5ee6ff,{emissive:0x2ab8d8,emissiveIntensity:.9}));b.position.set(x,1,z);scene.add(b);return b});
+let got=0;score.textContent='Signals 0 of '+bits.length;
+window.goTo=k=>{window.stopTour();panel.hidden=true;if(calm){rover.position.copy(dock(k));near=k;openSection(k);return}target=dock(k);arriving=()=>{near=k;openSection(k)}};
 clearTimeout(fallback);
 
 const keys=new Set();
 const codes={KeyW:'u',ArrowUp:'u',KeyS:'d',ArrowDown:'d',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r'};
-addEventListener('keydown',e=>{const k=codes[e.code];if(k&&page.hidden&&!panel.contains(document.activeElement)){keys.add(k);e.preventDefault()}});
+addEventListener('keydown',e=>{const k=codes[e.code];if(k)window.stopTour();if(k&&page.hidden&&!panel.contains(document.activeElement)){keys.add(k);e.preventDefault()}});
 addEventListener('keyup',e=>keys.delete(codes[e.code]));
 addEventListener('blur',()=>keys.clear());
 
 const ray=new THREE.Raycaster(),ground=new THREE.Plane(new THREE.Vector3(0,1,0),0);
 let down=null;
 canvas.addEventListener('pointerdown',e=>down={x:e.clientX,y:e.clientY});
-canvas.addEventListener('pointerup',e=>{
+canvas.addEventListener('pointerup',e=>{window.stopTour();
   if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>12)return;
   ray.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1),camera);
   const hit=ray.intersectObjects(clickable)[0];panel.hidden=true;
@@ -248,6 +280,9 @@ renderer.setAnimationLoop(()=>{
   }
   if(!calm){traces.forEach(({pts,pulse},i)=>{const u=(t*.35+i*.23)%1,s=u<.5?0:1;pulse.position.lerpVectors(pts[s],pts[s+1],u*2-s).y=.25});
     leds.forEach((l,i)=>l.material.emissiveIntensity=.5+.5*Math.sin(t*2+i))}
+  bits.forEach(b=>{if(!b.visible)return;if(!calm){b.rotation.y+=dt*2;b.position.y=1+.25*Math.sin(t*3+b.position.x)}
+    if(Math.hypot(b.position.x-rover.position.x,b.position.z-rover.position.z)<1.5){b.visible=false;got++;
+      score.textContent=got===bits.length?'All signals collected. Thanks for exploring!':'Signals '+got+' of '+bits.length}});
   const far=zoom*(camera.aspect<1?1.9:1);
   const want=new THREE.Vector3(rover.position.x,18*far,rover.position.z+20*far);
   if(first||calm){camera.position.copy(want);look.copy(rover.position);first=false}
