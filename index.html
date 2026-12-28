@@ -56,6 +56,7 @@ img.shot{width:100%;border-radius:6px;margin-bottom:12px}
 #tools a.btn{padding:7px 11px;font-size:13px}
 #extra{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
 #intro p{min-height:3.2em}
+input,textarea{display:block;width:100%;margin:8px 0;padding:10px;font:inherit;color:var(--silk);background:var(--deep);border:1px solid var(--gold);border-radius:6px}
 </style>
 </head>
 <body>
@@ -113,7 +114,11 @@ const sections={
     l.append(link('Send email','mailto:rejoiceadebukola1234@gmail.com'),link('Call','tel:+2349035437621'),
       link('LinkedIn','https://www.linkedin.com/in/rejoice-adebukola-b146a0454'),link('GitHub','https://github.com/rejoiceadebukola1234-bit'));
     l.append(el('a','Download CV',{href:'cv.pdf',class:'btn',download:'Rejoice Adebukola CV.pdf'}));
-    b.append(l)}}
+    b.append(l);
+    const f=el('form'),n=el('input','',{placeholder:'Your name','aria-label':'Your name',required:''}),m=el('textarea','',{placeholder:'Your message','aria-label':'Your message',rows:'4',required:''});
+    f.append(el('h3','Write a message'),n,m,el('button','Open in my email app'));
+    f.onsubmit=e=>{e.preventDefault();location.href='mailto:rejoiceadebukola1234@gmail.com?subject='+encodeURIComponent('Portfolio message from '+n.value)+'&body='+encodeURIComponent(m.value)};
+    b.append(f)}}
 };
 const panel=document.getElementById('panel'),content=document.getElementById('content'),page=document.getElementById('page');
 function openPanel(title,build){content.replaceChildren(el('h2',title));build(content);panel.hidden=false;panel.scrollTop=0}
@@ -244,7 +249,7 @@ const trail=Array.from({length:26},()=>{const m=new THREE.Mesh(new THREE.SphereG
 let trailAt=0,trailWait=0,vy=0,chase=false,intro=calm?0:1;
 const jump=()=>{if(rover.position.y<=0){vy=9;window.jumpBeep&&window.jumpBeep()}};
 for(const [id,fn] of [['jump',jump],['view',b=>{chase=!chase;b.textContent=chase?'Top camera':'Chase camera'}]]){const b=document.getElementById(id);b.hidden=false;b.onclick=()=>fn(b)}
-addEventListener('keydown',e=>{if(e.code==='Space'&&page.hidden&&!e.target.closest('button,a,#panel')){e.preventDefault();jump()}});
+addEventListener('keydown',e=>{if(e.code==='Space'&&page.hidden&&!e.target.closest('button,a,input,textarea,#panel')){e.preventDefault();jump()}});
 window.stopTour=()=>{if(!touring)return;touring=false;clearTimeout(timer);target=arriving=null;tourBtn.textContent='Take the tour'};
 function leg(i){
   const order=['about','skills','education','projects','contact'];
@@ -279,7 +284,7 @@ clearTimeout(fallback);
 
 const keys=new Set();
 const codes={KeyW:'u',ArrowUp:'u',KeyS:'d',ArrowDown:'d',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r'};
-addEventListener('keydown',e=>{const k=codes[e.code];if(k)window.stopTour();if(k&&page.hidden&&!panel.contains(document.activeElement)){keys.add(k);e.preventDefault()}});
+addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;const k=codes[e.code];if(k)window.stopTour();if(k&&page.hidden&&!panel.contains(document.activeElement)){keys.add(k);e.preventDefault()}});
 addEventListener('keyup',e=>keys.delete(codes[e.code]));
 addEventListener('blur',()=>keys.clear());
 
