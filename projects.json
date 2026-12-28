@@ -13,6 +13,16 @@
     "description": "A portfolio with a drivable circuit board and a page view.",
     "desc": "A portfolio with a drivable circuit board and a page view.",
     "url": "https://github.com/rejoiceadebukola1234-bit/rejoice-adebukola-portfolio",
-    "link": "https://github.com/rejoiceadebukola1234-bit/rejoice-adebukola-portfolio"
+    "link": "https://github.com/rejoiceadebukola1234-bit/rejoice-adebukola-portfolio",
+    "code": "https://github.com/rejoiceadebukola1234-bit/rejoice-adebukola-portfolio"
+  },
+  {
+    "id": "rej-engine",
+    "title": "REJ ENGINE",
+    "image": "",
+    "description": "An experimental C++20 game engine with a WebGPU renderer that runs in the browser. It has its own math, memory allocators, job system and scenes. The demo game has five levels of gold cubes to collect while avoiding chasers. The demo needs a browser with WebGPU.",
+    "tags": "C++20, WebGPU, WebAssembly, CMake",
+    "live": "https://rej-engine.vercel.app/demo/",
+    "code": "https://github.com/rejoiceadebukola1234-bit/REJ-ENGINE"
   }
 ]

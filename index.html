@@ -57,6 +57,13 @@ img.shot{width:100%;border-radius:6px;margin-bottom:12px}
 #extra{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
 #intro p{min-height:3.2em}
 input,textarea{display:block;width:100%;margin:8px 0;padding:10px;font:inherit;color:var(--silk);background:var(--deep);border:1px solid var(--gold);border-radius:6px}
+#map{position:fixed;left:14px;top:128px;width:96px;height:96px;background:rgba(7,24,56,.85);border:1.5px solid var(--gold);border-radius:8px;cursor:pointer}
+#stick{position:fixed;left:18px;bottom:calc(140px + env(safe-area-inset-bottom));width:96px;height:96px;border:2px solid var(--gold);border-radius:50%;background:rgba(13,42,92,.6);touch-action:none}
+#stick i{position:absolute;left:29px;top:29px;width:34px;height:34px;border-radius:50%;background:var(--cyan)}
+@media(pointer:fine){#stick{display:none}}
+#hint{bottom:calc(72px + env(safe-area-inset-bottom))}
+#mode{bottom:calc(122px + env(safe-area-inset-bottom))}
+@media(max-height:560px){#map{display:none}}
 </style>
 <link rel="stylesheet" href="addons/addons.css">
 </head>
@@ -74,6 +81,8 @@ input,textarea{display:block;width:100%;margin:8px 0;padding:10px;font:inherit;c
   <button data-go="about">About</button><button data-go="skills">Skills</button><button data-go="education">Education</button>
   <button data-go="projects">Projects</button><button data-go="contact">Contact</button>
 </nav>
+<canvas id="map" width="220" height="220" role="img" aria-label="Mini-map. Tap to drive there." hidden></canvas>
+<div id="stick" hidden aria-hidden="true"><i></i></div>
 <aside id="panel" hidden aria-live="polite"><button id="close">Close</button><div id="content"></div></aside>
 
 <script>
@@ -129,7 +138,7 @@ function renderPage(){
   const w=page.firstElementChild;w.replaceChildren(el('h1','Rejoice Adebukola'),el('p','Computer engineering student at Obafemi Awolowo University.'));
   for(const k in sections){const s=el('section');s.append(el('h2',sections[k].title));sections[k].build(s);w.append(s)}
 }
-function setPage(on){window.stopTour&&window.stopTour();page.hidden=!on;panel.hidden=true;['intro','hint','tools'].forEach(i=>document.getElementById(i).hidden=on);
+function setPage(on){window.stopTour&&window.stopTour();page.hidden=!on;panel.hidden=true;['intro','hint','tools',...(window.goTo?['map','stick']:[])].forEach(i=>document.getElementById(i).hidden=on);
   document.getElementById('mode').textContent=on?'Back to 3D':'Read as a page';if(on)renderPage()}
 document.getElementById('mode').onclick=()=>setPage(page.hidden);
 document.getElementById('close').onclick=()=>panel.hidden=true;
@@ -251,6 +260,24 @@ let trailAt=0,trailWait=0,vy=0,chase=false,intro=calm?0:1;
 const jump=()=>{if(rover.position.y<=0){vy=9;window.jumpBeep&&window.jumpBeep()}};
 for(const [id,fn] of [['jump',jump],['view',b=>{chase=!chase;b.textContent=chase?'Top camera':'Chase camera'}]]){const b=document.getElementById(id);b.hidden=false;b.onclick=()=>fn(b)}
 addEventListener('keydown',e=>{if(e.code==='Space'&&page.hidden&&!e.target.closest('button,a,input,textarea,#panel')){e.preventDefault();jump()}});
+/* Mini-map and thumb joystick. */
+const map=document.getElementById('map'),mg=map.getContext('2d'),stick=document.getElementById('stick'),knob=stick.firstElementChild;
+map.hidden=stick.hidden=!page.hidden;
+const toMap=v=>(v+HALF)/(HALF*2)*220;
+function drawMap(){
+  mg.clearRect(0,0,220,220);mg.font='600 22px sans-serif';mg.textAlign='center';
+  for(const k in places){const [x,z]=places[k];mg.fillStyle='#e7b95a';mg.fillRect(toMap(x)-14,toMap(z)-9,28,18);mg.fillStyle='#eef3ff';mg.fillText(k[0].toUpperCase(),toMap(x),toMap(z)+28)}
+  mg.fillStyle='#5ee6ff';mg.beginPath();mg.arc(toMap(rover.position.x),toMap(rover.position.z),8,0,7);mg.fill();
+}
+map.onclick=e=>{const r=map.getBoundingClientRect();window.stopTour();panel.hidden=true;arriving=null;
+  target=new THREE.Vector3((e.clientX-r.left)/r.width*HALF*2-HALF,0,(e.clientY-r.top)/r.height*HALF*2-HALF)};
+let joy=null;
+function steer(e){const r=stick.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/40,y=(e.clientY-r.top-r.height/2)/40;const n=Math.hypot(x,y);if(n>1){x/=n;y/=n}
+  joy={x,y};knob.style.transform=`translate(${x*30}px,${y*30}px)`}
+const release=()=>{joy=null;knob.style.transform=''};
+stick.onpointerdown=e=>{stick.setPointerCapture(e.pointerId);window.stopTour();steer(e)};
+stick.onpointermove=e=>{if(joy)steer(e)};
+stick.onpointerup=stick.onpointercancel=release;
 window.stopTour=()=>{if(!touring)return;touring=false;clearTimeout(timer);target=arriving=null;tourBtn.textContent='Take the tour'};
 function leg(i){
   const order=['about','skills','education','projects','contact'];
@@ -315,6 +342,7 @@ renderer.setAnimationLoop(()=>{
   dir.set((keys.has('r')?1:0)-(keys.has('l')?1:0),0,(keys.has('d')?1:0)-(keys.has('u')?1:0));
   let step=(boost?26:14)*dt;
   for(let i=sparks.length-1;i>=0;i--){const m=sparks[i],u=m.userData;u.v.y-=14*dt;m.position.addScaledVector(u.v,dt);m.rotation.x+=dt*5;if((u.life-=dt)<0){scene.remove(m);m.geometry.dispose();m.material.dispose();sparks.splice(i,1)}}
+  if(joy&&Math.hypot(joy.x,joy.y)>.15){dir.set(joy.x,0,joy.y);step*=Math.min(1,dir.length())}
   if(dir.lengthSq()){target=arriving=null;dir.normalize()}
   else if(target){dir.subVectors(target,rover.position).setY(0);const dist=dir.length();
     if(dist<.15){target=null;dir.set(0,0,0);const a=arriving;arriving=null;a&&a()}else{step=Math.min(step,dist);dir.normalize()}}
@@ -323,7 +351,7 @@ renderer.setAnimationLoop(()=>{
     rover.position.x=THREE.MathUtils.clamp(rover.position.x,-HALF,HALF);
     rover.position.z=THREE.MathUtils.clamp(rover.position.z,-HALF,HALF);
     rover.rotation.y=Math.atan2(dir.x,dir.z);wheels.forEach(w=>w.rotation.x+=step*2.5);
-    if(keys.size){const k=Object.keys(places).find(k=>rover.position.distanceTo(dock(k))<2.2)||null;
+    if(keys.size||joy){const k=Object.keys(places).find(k=>rover.position.distanceTo(dock(k))<2.2)||null;
       if(k&&k!==near)openSection(k);near=k}
   }
   if(!calm){traces.forEach(({pts,pulse},i)=>{const u=(t*.35+i*.23)%1,s=u<.5?0:1;pulse.position.lerpVectors(pts[s],pts[s+1],u*2-s).y=.25});
@@ -346,6 +374,7 @@ renderer.setAnimationLoop(()=>{
   if(first||calm){camera.position.copy(want);look.copy(rover.position);first=false}
   else{camera.position.lerp(want,1-Math.exp(-4*dt));look.lerp(rover.position,1-Math.exp(-6*dt))}
   camera.lookAt(look.x,look.y,look.z-(chase?0:3));
+  drawMap();
   renderer.render(scene,camera);
 });
 </script>
