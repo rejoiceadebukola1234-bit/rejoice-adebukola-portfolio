@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://api.github.com">
+<title>Manage projects</title>
+<style>
+body{background:#071838;color:#eef3ff;font:16px/1.5 system-ui,sans-serif;max-width:560px;margin:auto;padding:24px 16px 80px}
+label{display:block;margin-top:12px;font-weight:600}
+input,textarea{width:100%;box-sizing:border-box;font:inherit;padding:10px;border-radius:6px;border:1px solid #7d93c4;background:#0d2a5c;color:inherit}
+input[type=checkbox]{width:auto}
+button{font:600 15px system-ui;margin:14px 8px 0 0;padding:10px 16px;border-radius:6px;border:1.5px solid #e7b95a;background:#0d2a5c;color:inherit;cursor:pointer}
+li{margin-top:8px}li button{margin:0 0 0 8px;padding:4px 10px}
+#status{margin-top:16px;color:#5ee6ff;min-height:1.5em}a{color:#5ee6ff}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<h1>Manage projects</h1>
+<p>Only someone with write access to your GitHub repository can publish from this page. <a href="./">Back to portfolio</a></p>
+<form id="login">
+  <label>Repository (username/name)<input id="repo" required value="rejoiceadebukola1234-bit/rejoice-adebukola-portfolio"></label>
+  <label>GitHub token<input id="token" type="password" required autocomplete="off"></label>
+  <label><input type="checkbox" id="remember"> Remember on this device (only on your own phone or computer)</label>
+  <button>Sign in</button>
+</form>
+<section id="app" hidden>
+  <h2>Your projects</h2><ul id="list"></ul>
+  <form id="form">
+    <h2 id="heading">Add a project</h2>
+    <label>Title<input id="title" required maxlength="60"></label>
+    <label>Description<textarea id="description" rows="4" required></textarea></label>
+    <label>Built with<input id="tags" placeholder="C++, Arduino"></label>
+    <label>Live link<input id="live" type="url" pattern="https?://.*"></label>
+    <label>Code link<input id="code" type="url" pattern="https?://.*"></label>
+    <label>Screenshot (optional, under 1 MB)<input id="image" type="file" accept="image/png,image/jpeg,image/webp"></label>
+    <button id="save">Publish project</button><button type="button" id="cancel">Clear</button>
+  </form>
+  <button id="out">Sign out</button>
+</section>
+<p id="status" role="status"></p>
+<script>
+const $=id=>document.getElementById(id);
+let repo='',token='',editing=-1,list=[];
+const say=m=>$('status').textContent=m;
+const store={get(){try{return JSON.parse(localStorage.getItem('admin'))}catch{return null}},set(v){try{v?localStorage.setItem('admin',JSON.stringify(v)):localStorage.removeItem('admin')}catch{}}};
+const b64=s=>{const b=new TextEncoder().encode(s);let o='';b.forEach(c=>o+=String.fromCharCode(c));return btoa(o)};
+const unb64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+async function api(path,opts={}){
+  const r=await fetch(`https://api.github.com/repos/${repo}${path}`,{cache:'no-store',...opts,headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json'}});
+  if(!r.ok){const e=new Error({401:'GitHub rejected the token. Check it or make a new one.',403:'The token needs "Contents: Read and write" for this repository.',404:'Repository or file not found. Check the name and the token\'s access.',409:'The file changed meanwhile. Try again.'}[r.status]||'GitHub error '+r.status);e.status=r.status;throw e}
+  return r.json();
+}
+async function read(){
+  try{const f=await api('/contents/projects.json');return{list:JSON.parse(unb64(f.content)),sha:f.sha}}
+  catch(e){if(e.status===404)return{list:[],sha:undefined};throw e}
+}
+/* Always re-read before writing so changes from another device are kept. */
+async function commit(change,message){
+  const cur=await read();const next=change(cur.list);
+  await api('/contents/projects.json',{method:'PUT',body:JSON.stringify({message,sha:cur.sha,content:b64(JSON.stringify(next,null,2)+'\n')})});
+  list=next;draw();
+}
+const same=(a,b)=>a.id?a.id===b.id:a.title===b.title;
+function draw(){
+  $('list').replaceChildren(...list.map((p,i)=>{
+    const li=document.createElement('li');li.textContent=p.title;
+    const e=document.createElement('button');e.textContent='Edit';e.onclick=()=>{editing=i;for(const k of['title','description','tags','live','code'])$(k).value=p[k]||'';$('heading').textContent='Edit project';$('form').scrollIntoView()};
+    const d=document.createElement('button');d.textContent='Delete';d.onclick=async()=>{if(!confirm('Delete "'+p.title+'"?'))return;
+      try{await commit(l=>l.filter(x=>!same(x,p)),'Delete project: '+p.title);reset();say('Deleted. The site updates in about a minute.')}catch(err){say(err.message)}};
+    li.append(e,d);return li;
+  }));
+}
+function reset(){editing=-1;$('form').reset();$('heading').textContent='Add a project'}
+$('cancel').onclick=reset;
+async function signIn(){
+  say('Signing in...');
+  try{const info=await api('');if(!info.permissions||!info.permissions.push)throw new Error('This token cannot write to the repository.');
+    list=(await read()).list;draw();$('login').hidden=true;$('app').hidden=false;say('')}
+  catch(e){say(e.message)}
+}
+$('login').onsubmit=async e=>{e.preventDefault();repo=$('repo').value.trim();token=$('token').value.trim();
+  if(!/^[\w.-]+\/[\w.-]+$/.test(repo))return say('Write the repository as username/name.');
+  await signIn();if(!$('app').hidden){store.set($('remember').checked?{repo,token}:null);$('token').value=''}};
+$('form').onsubmit=async e=>{
+  e.preventDefault();$('save').disabled=true;say('Publishing...');
+  try{
+    const old=editing>=0?list[editing]:null;
+    const p={id:old?.id||Date.now().toString(36),image:old?.image||''};
+    for(const k of['title','description','tags','live','code'])p[k]=$(k).value.trim();
+    const file=$('image').files[0];
+    if(file){
+      if(file.size>1e6)throw new Error('Screenshot is over 1 MB. Choose a smaller one.');
+      const data=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(file)});
+      const path=`images/${Date.now()}.${{'image/png':'png','image/webp':'webp'}[file.type]||'jpg'}`;
+      await api('/contents/'+path,{method:'PUT',body:JSON.stringify({message:'Add screenshot',content:data})});p.image=path;
+    }
+    await commit(l=>{if(!old)return[...l,p];const i=l.findIndex(x=>same(x,old));return i<0?[...l,p]:l.map((x,j)=>j===i?p:x)},(old?'Update':'Add')+' project: '+p.title);
+    reset();say('Published. The site updates in about a minute.');
+  }catch(err){say(err.message)}
+  $('save').disabled=false;
+};
+$('out').onclick=()=>{store.set(null);location.reload()};
+const saved=store.get();if(saved){repo=saved.repo;token=saved.token;$('repo').value=repo;signIn()}
+</script>
+</body>
+</html>

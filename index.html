@@ -1,1368 +1,260 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#080713">
-  <meta name="description" content="Rejoice Adebukola — Computer Engineering student at Obafemi Awolowo University, interested in embedded systems, computational engineering and technological innovation.">
-  <title>Rejoice Adebukola | Computer Engineering</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-  <style>
-    :root {
-      --bg: #080713;
-      --panel: #111025;
-      --panel2: #17152e;
-      --purple: #9147ff;
-      --blue: #35a7ff;
-      --cyan: #38e2df;
-      --white: #f7f5ff;
-      --muted: #aaa7c2;
-      --line: rgba(179, 151, 255, .16);
-      --gradient: linear-gradient(110deg, #a13fff, #347cff 75%, #35dce0);
-    }
-
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
-    html {
-      scroll-behavior: smooth;
-      scroll-padding-top: 90px;
-    }
-
-    body {
-      background: var(--bg);
-      color: var(--white);
-      font-family: "DM Sans", sans-serif;
-      line-height: 1.7;
-      overflow-x: hidden;
-    }
-
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      z-index: -2;
-      pointer-events: none;
-      background:
-        radial-gradient(ellipse at 10% 5%, rgba(116, 43, 255, .19), transparent 35%),
-        radial-gradient(ellipse at 90% 35%, rgba(0, 119, 255, .13), transparent 38%),
-        radial-gradient(ellipse at 50% 90%, rgba(133, 41, 255, .10), transparent 40%);
-    }
-
-    body::after {
-      content: "";
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      pointer-events: none;
-      opacity: .14;
-      background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
-                        linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px);
-      background-size: 48px 48px;
-      mask-image: linear-gradient(to bottom, black, transparent 85%);
-    }
-
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    button {
-      font: inherit;
-    }
-
-    .container {
-      width: min(1160px, 90%);
-      margin: auto;
-    }
-
-    .section {
-      padding: 105px 0;
-    }
-
-    .section-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      color: #c6a7ff;
-      font-size: .78rem;
-      font-weight: 700;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      margin-bottom: 13px;
-    }
-
-    .section-label::before {
-      content: "";
-      width: 23px;
-      height: 2px;
-      background: var(--gradient);
-      border-radius: 5px;
-    }
-
-    .section-heading {
-      font: 700 clamp(2rem, 5vw, 3.25rem)/1.15 "Space Grotesk", sans-serif;
-      letter-spacing: -1.5px;
-      margin-bottom: 18px;
-    }
-
-    .section-heading span {
-      background: var(--gradient);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-
-    .section-intro {
-      max-width: 650px;
-      color: var(--muted);
-      margin-bottom: 42px;
-    }
-
-    /* NAVIGATION */
-
-    .navbar {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      background: rgba(8, 7, 19, .82);
-      border-bottom: 1px solid var(--line);
-      backdrop-filter: blur(18px);
-    }
-
-    .nav-inner {
-      min-height: 76px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 25px;
-    }
-
-    .brand {
-      font: 700 1.15rem "Space Grotesk", sans-serif;
-      white-space: nowrap;
-    }
-
-    .brand span {
-      color: #a85aff;
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 23px;
-    }
-
-    .nav-links a {
-      color: #cbc7dd;
-      font-size: .87rem;
-      transition: .25s;
-    }
-
-    .nav-links a:hover {
-      color: #b87cff;
-    }
-
-    .menu-toggle {
-      display: none;
-      border: 1px solid var(--line);
-      background: var(--panel);
-      color: white;
-      padding: 8px 12px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-size: 1.2rem;
-    }
-
-    /* BUTTONS */
-
-    .button {
-      display: inline-flex;
-      justify-content: center;
-      align-items: center;
-      gap: 10px;
-      padding: 13px 23px;
-      border-radius: 50px;
-      font-weight: 700;
-      font-size: .91rem;
-      border: 1px solid transparent;
-      transition: transform .25s, box-shadow .25s;
-    }
-
-    .button:hover {
-      transform: translateY(-3px);
-    }
-
-    .button-primary {
-      background: var(--gradient);
-      color: white;
-      box-shadow: 0 0 27px rgba(131, 72, 255, .31);
-    }
-
-    .button-outline {
-      border-color: rgba(177, 138, 255, .55);
-      background: rgba(255,255,255,.025);
-      color: white;
-    }
-
-    /* HERO */
-
-    .hero {
-      min-height: 680px;
-      display: grid;
-      grid-template-columns: 1.05fr .95fr;
-      align-items: center;
-      gap: 45px;
-      padding-top: 85px;
-      padding-bottom: 85px;
-    }
-
-    .availability {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      color: #b9f6dc;
-      border: 1px solid rgba(49, 218, 153, .27);
-      background: rgba(32, 193, 132, .07);
-      border-radius: 30px;
-      padding: 7px 13px;
-      font-size: .78rem;
-      margin-bottom: 26px;
-    }
-
-    .availability i {
-      width: 7px;
-      height: 7px;
-      background: #42e7a3;
-      border-radius: 100%;
-      box-shadow: 0 0 12px #42e7a3;
-    }
-
-    .hero h1 {
-      font: 700 clamp(3.1rem, 7vw, 5.8rem)/.99 "Space Grotesk", sans-serif;
-      letter-spacing: -4px;
-      margin-bottom: 18px;
-    }
-
-    .hero h1 span {
-      display: block;
-      background: var(--gradient);
-      color: transparent;
-      -webkit-background-clip: text;
-      background-clip: text;
-    }
-
-    .hero-subtitle {
-      font: 600 clamp(1.15rem, 2.5vw, 1.55rem) "Space Grotesk", sans-serif;
-      margin-bottom: 14px;
-    }
-
-    .hero-description {
-      color: var(--muted);
-      max-width: 590px;
-      margin-bottom: 27px;
-      font-size: 1.02rem;
-    }
-
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 13px;
-      margin-bottom: 30px;
-    }
-
-    .hero-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 9px;
-    }
-
-    .tag {
-      color: #d4d0e7;
-      padding: 7px 12px;
-      font-size: .78rem;
-      background: rgba(255,255,255,.045);
-      border: 1px solid var(--line);
-      border-radius: 30px;
-    }
-
-    .portrait-wrap {
-      min-height: 460px;
-      position: relative;
-      display: grid;
-      place-items: center;
-    }
-
-    .portrait-glow {
-      width: min(390px, 85%);
-      aspect-ratio: 1;
-      border-radius: 50%;
-      position: absolute;
-      background: radial-gradient(circle, rgba(126,63,255,.4), rgba(16,121,255,.13) 48%, transparent 70%);
-      filter: blur(9px);
-    }
-
-    .orbit {
-      width: 350px;
-      max-width: 85%;
-      aspect-ratio: 1;
-      position: absolute;
-      border: 1px solid rgba(157, 107, 255, .65);
-      border-radius: 50%;
-      box-shadow: 0 0 25px rgba(128, 73, 255, .2), inset 0 0 25px rgba(128,73,255,.1);
-      animation: orbit 18s linear infinite;
-    }
-
-    .orbit.two {
-      width: 410px;
-      border-color: rgba(51, 168, 255, .3);
-      transform: rotateX(65deg) rotate(-25deg);
-      animation-duration: 25s;
-    }
-
-    .orbit-dot {
-      width: 12px;
-      height: 12px;
-      position: absolute;
-      top: 12%;
-      left: 17%;
-      border-radius: 50%;
-      background: #49d9ff;
-      box-shadow: 0 0 20px #49d9ff;
-    }
-
-    @keyframes orbit {
-      to { transform: rotate(360deg); }
-    }
-
-    .portrait-card {
-      position: relative;
-      width: min(315px, 72%);
-      aspect-ratio: .79;
-      border-radius: 48% 48% 25px 25px;
-      overflow: hidden;
-      border: 1px solid rgba(183, 135, 255, .7);
-      background: linear-gradient(145deg, #27204c, #101b3d 60%, #101024);
-      box-shadow: 0 0 60px rgba(116, 58, 255, .28);
-      z-index: 2;
-    }
-
-    .portrait-card img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center top;
-      opacity: 0;
-      transition: opacity .4s;
-    }
-
-    .portrait-fallback {
-      position: absolute;
-      inset: 0;
-      display: grid;
-      place-content: center;
-      text-align: center;
-      background:
-        radial-gradient(circle at 50% 30%, rgba(151,82,255,.5), transparent 45%),
-        linear-gradient(145deg, #211b48, #0e1c3f);
-    }
-
-    .portrait-fallback strong {
-      font: 700 5rem "Space Grotesk", sans-serif;
-      background: var(--gradient);
-      color: transparent;
-      -webkit-background-clip: text;
-      background-clip: text;
-    }
-
-    .portrait-fallback small {
-      color: #d0c9e8;
-      padding: 0 20px;
-    }
-
-    .location-chip {
-      position: absolute;
-      right: 0;
-      bottom: 45px;
-      z-index: 3;
-      padding: 12px 15px;
-      background: rgba(18, 17, 43, .9);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      color: #ded9f1;
-      font-size: .8rem;
-      backdrop-filter: blur(12px);
-    }
-
-    /* ABOUT */
-
-    .about-grid {
-      display: grid;
-      grid-template-columns: 1.1fr .9fr;
-      gap: 25px;
-    }
-
-    .glass-card {
-      padding: 30px;
-      border: 1px solid var(--line);
-      border-radius: 22px;
-      background: linear-gradient(145deg, rgba(25,22,51,.9), rgba(13,13,30,.88));
-      box-shadow: 0 15px 50px rgba(0,0,0,.12);
-    }
-
-    .glass-card h3 {
-      font: 600 1.35rem "Space Grotesk", sans-serif;
-      margin-bottom: 14px;
-    }
-
-    .glass-card p {
-      color: var(--muted);
-      font-size: .96rem;
-    }
-
-    .focus-list {
-      display: grid;
-      gap: 14px;
-      margin-top: 24px;
-    }
-
-    .focus-item {
-      display: flex;
-      align-items: center;
-      gap: 13px;
-      color: #e0dbf3;
-    }
-
-    .focus-icon {
-      width: 39px;
-      height: 39px;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-      background: rgba(137, 78, 255, .13);
-      border: 1px solid rgba(137,78,255,.26);
-      border-radius: 12px;
-      color: #c49aff;
-      font-size: 1.1rem;
-    }
-
-    /* SKILLS */
-
-    .skills-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 15px;
-    }
-
-    .skill-card {
-      min-height: 145px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      gap: 11px;
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      background: rgba(23,21,47,.78);
-      transition: .3s;
-    }
-
-    .skill-card:hover {
-      transform: translateY(-6px);
-      border-color: rgba(157, 104, 255, .65);
-      box-shadow: 0 10px 30px rgba(103, 56, 255, .15);
-    }
-
-    .skill-icon {
-      font-size: 2rem;
-      line-height: 1;
-    }
-
-    .skill-card strong {
-      font: 600 1rem "Space Grotesk", sans-serif;
-    }
-
-    .skill-card small {
-      color: var(--muted);
-      font-size: .72rem;
-    }
-
-    /* PROJECTS */
-
-    .projects-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 20px;
-    }
-
-    .project-card {
-      overflow: hidden;
-      border: 1px solid var(--line);
-      border-radius: 21px;
-      background: linear-gradient(150deg, #181532, #0e0d21);
-      transition: .3s;
-    }
-
-    .project-card:hover {
-      transform: translateY(-6px);
-      border-color: rgba(137, 94, 255, .65);
-    }
-
-    .project-art {
-      height: 180px;
-      display: grid;
-      place-items: center;
-      font-size: 4rem;
-      background:
-        radial-gradient(circle at 50% 45%, rgba(128,67,255,.32), transparent 55%),
-        linear-gradient(135deg, #161432, #111b3a);
-      border-bottom: 1px solid var(--line);
-    }
-
-    .project-content {
-      padding: 24px;
-    }
-
-    .project-content h3 {
-      font: 600 1.25rem "Space Grotesk", sans-serif;
-      margin: 9px 0;
-    }
-
-    .project-content p {
-      color: var(--muted);
-      font-size: .91rem;
-      margin-bottom: 17px;
-    }
-
-    .status {
-      display: inline-block;
-      padding: 5px 10px;
-      color: #c9b1ff;
-      background: rgba(147, 86, 255, .13);
-      border: 1px solid rgba(147,86,255,.25);
-      border-radius: 25px;
-      font-size: .72rem;
-      font-weight: 700;
-    }
-
-    /* EDUCATION */
-
-    .education-card {
-      position: relative;
-      padding: 28px;
-      border-radius: 20px;
-      border: 1px solid var(--line);
-      background: linear-gradient(120deg, rgba(34,29,68,.85), rgba(13,18,39,.85));
-      display: flex;
-      align-items: flex-start;
-      gap: 20px;
-    }
-
-    .education-symbol {
-      width: 57px;
-      height: 57px;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-      border-radius: 16px;
-      background: rgba(142, 81, 255, .17);
-      color: #c6a0ff;
-      font-size: 1.7rem;
-    }
-
-    .education-card h3 {
-      font: 600 1.25rem "Space Grotesk", sans-serif;
-    }
-
-    .education-card p {
-      color: var(--muted);
-      margin-top: 5px;
-    }
-
-    /* INTERESTS */
-
-    .interest-box {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 11px;
-    }
-
-    .interest-box span {
-      border: 1px solid rgba(64, 174, 255, .22);
-      color: #d7eaff;
-      background: rgba(50, 136, 255, .08);
-      border-radius: 30px;
-      padding: 9px 15px;
-      font-size: .85rem;
-    }
-
-    /* CONTACT */
-
-    .contact-panel {
-      text-align: center;
-      position: relative;
-      overflow: hidden;
-      padding: 60px 25px;
-      border: 1px solid rgba(151, 106, 255, .34);
-      border-radius: 26px;
-      background:
-        radial-gradient(ellipse at 50% 110%, rgba(101, 63, 255, .28), transparent 55%),
-        linear-gradient(130deg, #17132f, #0e1730);
-    }
-
-    .contact-panel h2 {
-      font: 700 clamp(2rem, 5vw, 3.2rem) "Space Grotesk", sans-serif;
-      margin-bottom: 15px;
-    }
-
-    .contact-panel p {
-      color: var(--muted);
-      max-width: 560px;
-      margin: 0 auto 25px;
-    }
-
-    .social-links {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 12px;
-    }
-
-    .social-links a {
-      display: inline-flex;
-      justify-content: center;
-      align-items: center;
-      padding: 11px 17px;
-      gap: 8px;
-      border: 1px solid var(--line);
-      border-radius: 30px;
-      background: rgba(255,255,255,.04);
-      transition: .25s;
-    }
-
-    .social-links a:hover {
-      background: rgba(132, 75, 255, .18);
-      border-color: #9561ff;
-    }
-
-    /* FOOTER AND EFFECTS */
-
-    footer {
-      border-top: 1px solid var(--line);
-      padding: 27px 0;
-      color: var(--muted);
-      font-size: .82rem;
-    }
-
-    .footer-inner {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 18px;
-      flex-wrap: wrap;
-    }
-
-    .footer-name {
-      color: white;
-      font: 600 1rem "Space Grotesk", sans-serif;
-    }
-
-    .reveal {
-      opacity: 0;
-      transform: translateY(24px);
-      transition: opacity .7s ease, transform .7s ease;
-    }
-
-    .reveal.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .back-top {
-      position: fixed;
-      right: 20px;
-      bottom: 20px;
-      width: 43px;
-      height: 43px;
-      display: grid;
-      place-items: center;
-      border: 1px solid rgba(165, 116, 255, .45);
-      background: rgba(23, 18, 51, .9);
-      color: white;
-      border-radius: 50%;
-      font-size: 1.2rem;
-      z-index: 50;
-    }
-
-    /* MOBILE RESPONSIVENESS */
-
-    @media (max-width: 850px) {
-      .nav-links {
-        gap: 13px;
-      }
-
-      .nav-links a {
-        font-size: .76rem;
-      }
-
-      .hero {
-        gap: 12px;
-      }
-
-      .hero h1 {
-        letter-spacing: -2.5px;
-      }
-
-      .skills-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-
-    @media (max-width: 650px) {
-      .nav-inner {
-        min-height: 66px;
-      }
-
-      .menu-toggle {
-        display: block;
-      }
-
-      .nav-links {
-        display: none;
-        position: absolute;
-        top: 66px;
-        left: 0;
-        right: 0;
-        padding: 22px 5%;
-        background: rgba(9, 8, 23, .98);
-        border-bottom: 1px solid var(--line);
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 17px;
-      }
-
-      .nav-links.open {
-        display: flex;
-      }
-
-      .hero {
-        grid-template-columns: 1fr;
-        text-align: center;
-        padding-top: 65px;
-        gap: 20px;
-      }
-
-      .hero-description {
-        margin-left: auto;
-        margin-right: auto;
-      }
-
-      .hero-actions,
-      .hero-tags {
-        justify-content: center;
-      }
-
-      .portrait-wrap {
-        min-height: 390px;
-      }
-
-      .portrait-card {
-        width: min(280px, 72%);
-      }
-
-      .orbit {
-        width: 310px;
-      }
-
-      .orbit.two {
-        width: 350px;
-      }
-
-      .location-chip {
-        right: 1%;
-        bottom: 15px;
-      }
-
-      .section {
-        padding: 75px 0;
-      }
-
-      .about-grid,
-      .projects-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .glass-card {
-        padding: 23px;
-      }
-
-      .skills-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 11px;
-      }
-
-      .skill-card {
-        min-height: 125px;
-      }
-
-      .education-card {
-        padding: 22px;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        scroll-behavior: auto !important;
-        animation-duration: .01ms !important;
-        transition-duration: .01ms !important;
-      }
-    }
-
-/* ==================================
-   PORTFOLIO 2.0 — VISUAL UPGRADE
-================================== */
-
-/* Better mobile spacing */
-@media (max-width: 650px) {
-  .hero {
-    min-height: auto;
-    padding-top: 45px;
-    padding-bottom: 30px;
-    gap: 5px;
-  }
-
-  .portrait-wrap {
-    min-height: 350px;
-    margin-top: 5px;
-    margin-bottom: 15px;
-  }
-
-  .portrait-card {
-    width: min(270px, 76%);
-  }
-
-  .section {
-    padding-top: 65px;
-    padding-bottom: 65px;
-  }
-
-  .location-chip {
-    right: 0;
-    bottom: 12px;
-  }
-}
-
-/* Premium portrait effects */
-.portrait-card {
-  box-shadow:
-    0 0 35px rgba(145, 71, 255, .35),
-    0 0 90px rgba(53, 167, 255, .13);
-  transition: transform .5s ease;
-}
-
-.portrait-card:hover {
-  transform: translateY(-8px) scale(1.02);
-}
-
-/* Floating engineering badge */
-.portrait-wrap::after {
-  content: "✦ ENGINEERING • INNOVATION";
-  position: absolute;
-  left: 0;
-  bottom: 55px;
-  z-index: 5;
-  padding: 12px 15px;
-  border: 1px solid rgba(117, 176, 255, .4);
-  border-radius: 12px;
-  color: #c9b4ff;
-  background: rgba(17, 16, 43, .92);
-  font-size: 10px;
-  letter-spacing: 1px;
-  animation: floatBadge 4s ease-in-out infinite;
-}
-
-@keyframes floatBadge {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-12px); }
-}
-
-/* More premium project cards */
-.project-card {
-  box-shadow: 0 15px 45px rgba(0, 0, 0, .2);
-}
-
-.project-art {
-  position: relative;
-  overflow: hidden;
-}
-
-.project-art::after {
-  content: "";
-  position: absolute;
-  width: 180px;
-  height: 180px;
-  border: 1px solid rgba(135, 109, 255, .3);
-  border-radius: 50%;
-  animation: projectOrbit 12s linear infinite;
-}
-
-@keyframes projectOrbit {
-  to { transform: rotate(360deg); }
-}
-
-/* Premium headings */
-.section-heading {
-  text-wrap: balance;
-}
-
-.section-intro {
-  line-height: 1.9;
-}
-
-/* Animated skill cards */
-.skill-card {
-  position: relative;
-  overflow: hidden;
-}
-
-.skill-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    120deg,
-    transparent,
-    rgba(145, 71, 255, .12),
-    transparent
-  );
-  transform: translateX(-100%);
-  transition: transform .6s;
-}
-
-.skill-card:hover::before {
-  transform: translateX(100%);
-}
-
-/* Better accessibility and motion */
-@media (prefers-reduced-motion: reduce) {
-  .portrait-wrap::after,
-  .project-art::after {
-    animation: none;
-  }
-}
-
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rejoice Adebukola | Computer Engineering Student, OAU</title>
+<meta name="description" content="Drive around a 3D circuit board to meet Rejoice Adebukola, a computer engineering student at Obafemi Awolowo University.">
+<meta property="og:title" content="Rejoice Adebukola: a portfolio you can drive around">
+<meta property="og:description" content="Computer engineering at Obafemi Awolowo University. Programming, embedded systems and hardware.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230d2a5c'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%235ee6ff'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--mask:#0d2a5c;--deep:#071838;--gold:#e7b95a;--silk:#eef3ff;--cyan:#5ee6ff;--red:#ff5a5f;
+--display:'Chakra Petch',system-ui,sans-serif;--body:'IBM Plex Sans',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{height:100%;background:var(--deep);color:var(--silk);font:16px/1.6 var(--body)}
+body{overflow:hidden}
+canvas#world{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+h1,h2,h3{font-family:var(--display);line-height:1.1}
+a{color:var(--cyan)}
+button,.btn{font:600 14px var(--body);color:var(--silk);background:var(--mask);border:1.5px solid var(--gold);border-radius:6px;padding:10px 14px;cursor:pointer;text-decoration:none;display:inline-block}
+button:hover,.btn:hover{background:var(--gold);color:var(--deep)}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+header{position:fixed;left:0;top:0;padding:max(18px,env(safe-area-inset-top)) 20px;pointer-events:none;text-shadow:0 2px 12px var(--deep)}
+header h1{font-size:clamp(28px,6vw,54px)}
+header p{max-width:34ch;margin-top:6px}
+#mode{position:fixed;right:14px;bottom:calc(78px + env(safe-area-inset-bottom))}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;justify-content:center;padding:12px 8px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--deep) 55%)}
+nav button{padding:10px 12px}
+#hint{position:fixed;left:20px;bottom:calc(82px + env(safe-area-inset-bottom));font-size:13px;max-width:52vw;pointer-events:none;text-shadow:0 1px 6px var(--deep)}
+#panel{position:fixed;top:14px;right:14px;bottom:80px;width:min(420px,calc(100% - 28px));overflow:auto;background:rgba(7,24,56,.96);border:1.5px solid var(--gold);border-radius:10px;padding:24px;z-index:3}
+#panel h2,#page h2{font-size:30px;margin-bottom:12px}
+#close{float:right;margin:0 0 8px 8px}
+h3{font-size:19px;margin:20px 0 4px}
+p{margin-bottom:10px;overflow-wrap:anywhere}
+ul{padding-left:18px;margin-bottom:10px}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+img.me{width:200px;max-width:60%;aspect-ratio:1;object-fit:cover;object-position:center 40%;border-radius:50%;border:2px solid var(--gold);margin-bottom:14px;display:block}
+img.shot{width:100%;border-radius:6px;margin-bottom:12px}
+.project{border-top:1px solid #ffffff33;padding-top:4px}
+#page{position:fixed;inset:0;overflow:auto;background:var(--deep);z-index:2;padding:32px 20px 120px}
+#page>div{max-width:680px;margin:auto}
+#page section{margin-top:44px}
+@media(max-width:700px){#panel{left:10px;right:10px;width:auto;top:auto;height:58%;bottom:72px}header p{font-size:14px}}
+</style>
 </head>
-
 <body>
+<canvas id="world" aria-label="3D circuit board. Use the buttons below to visit each part." tabindex="0"></canvas>
+<header id="intro">
+  <h1>Rejoice Adebukola</h1>
+  <p>Computer engineering student at Obafemi Awolowo University.</p>
+</header>
+<div id="hint">Tap the board to drive, or use arrow keys / WASD. Drive to a chip to open it.</div>
+<main id="page" hidden><div></div></main>
+<button id="mode">Read as a page</button>
+<nav aria-label="Sections">
+  <button data-go="about">About</button><button data-go="skills">Skills</button>
+  <button data-go="projects">Projects</button><button data-go="contact">Contact</button>
+</nav>
+<aside id="panel" hidden aria-live="polite"><button id="close">Close</button><div id="content"></div></aside>
 
-  <!-- NAVIGATION -->
-  <header class="navbar">
-    <div class="container nav-inner">
-      <a href="#home" class="brand"><span>RA.</span> Rejoice Adebukola</a>
+<script>
+/* Page content. This runs without 3D, so visitors always get the information. */
+const el=(t,text,attrs={})=>{const n=document.createElement(t);if(text)n.textContent=text;for(const k in attrs)n.setAttribute(k,attrs[k]);return n};
+const safe=u=>typeof u==='string'&&/^(https?:\/\/|images\/)/i.test(u);
+const link=(text,href)=>el('a',text,{href,class:'btn',...(href.startsWith('http')?{target:'_blank',rel:'noopener'}:{})});
+let projects=[];
+function projectNode(p){
+  const d=el('article','',{class:'project'});
+  d.append(el('h3',p.title));
+  if(safe(p.image))d.append(el('img','',{src:p.image,alt:'Screenshot of '+p.title,class:'shot'}));
+  d.append(el('p',p.description));
+  if(p.tags)d.append(el('p','Built with '+p.tags));
+  const l=el('div','',{class:'links'});
+  if(safe(p.live))l.append(link('Open project',p.live));
+  if(safe(p.code))l.append(link('View code',p.code));
+  d.append(l);return d;
+}
+const sections={
+  about:{title:'About me',build:b=>{
+    b.append(el('img','',{src:'profile.jpg',alt:'Portrait of Rejoice Adebukola',class:'me'}));
+    b.append(el('p','I am Rejoice Adebukola, a Part 1 computer engineering student at Obafemi Awolowo University, Ile-Ife.'),
+      el('p','I like the place where software meets hardware: writing code, then watching a real circuit respond to it.'),
+      el('p','I am open to learning and to working with others.'))}},
+  skills:{title:'Skills',build:b=>{
+    [['Programming languages','Python, MATLAB and C++.'],['Embedded systems','Making software control physical devices.'],['Hardware','Circuits, components and how they fit together.'],['Engineering research','Exploring computational engineering and intelligent technologies.']]
+    .forEach(([h,t])=>b.append(el('h3',h),el('p',t)))}},
+  projects:{title:'Projects',build:b=>{
+    if(!projects.length)b.append(el('p','No projects are on the board yet. New ones will appear here as chips.'));
+    projects.forEach(p=>b.append(projectNode(p)))}},
+  contact:{title:'Contact',build:b=>{
+    b.append(el('p','Email me or call me about projects, research and collaboration.'),el('p','rejoiceadebukola1234@gmail.com'),el('p','09035437621'));
+    const l=el('div','',{class:'links'});
+    l.append(link('Send email','mailto:rejoiceadebukola1234@gmail.com'),link('Call','tel:+2349035437621'),
+      link('LinkedIn','https://www.linkedin.com/in/rejoice-adebukola-b146a0454'),link('GitHub','https://github.com/rejoiceadebukola1234-bit'));
+    b.append(l)}}
+};
+const panel=document.getElementById('panel'),content=document.getElementById('content'),page=document.getElementById('page');
+function openPanel(title,build){content.replaceChildren(el('h2',title));build(content);panel.hidden=false;panel.scrollTop=0}
+const openSection=k=>openPanel(sections[k].title,sections[k].build);
+const openProject=p=>openPanel('Project',b=>b.append(projectNode(p)));
+function renderPage(){
+  const w=page.firstElementChild;w.replaceChildren(el('h1','Rejoice Adebukola'),el('p','Computer engineering student at Obafemi Awolowo University.'));
+  for(const k in sections){const s=el('section');s.append(el('h2',sections[k].title));sections[k].build(s);w.append(s)}
+}
+function setPage(on){page.hidden=!on;panel.hidden=true;['intro','hint'].forEach(i=>document.getElementById(i).hidden=on);
+  document.getElementById('mode').textContent=on?'Back to 3D':'Read as a page';if(on)renderPage()}
+document.getElementById('mode').onclick=()=>setPage(page.hidden);
+document.getElementById('close').onclick=()=>panel.hidden=true;
+addEventListener('keydown',e=>{if(e.key==='Escape')panel.hidden=true});
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{
+  const k=b.dataset.go;
+  if(!page.hidden){page.querySelectorAll('section')[Object.keys(sections).indexOf(k)].scrollIntoView();return}
+  window.goTo?window.goTo(k):openSection(k)});
+const loaded=fetch('projects.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).catch(()=>[])
+  .then(d=>{projects=Array.isArray(d)?d.filter(p=>p&&p.title):[];if(!page.hidden)renderPage();return projects});
+/* If 3D never starts (old phone, blocked CDN), show the plain page. */
+const fallback=setTimeout(()=>{if(!window.goTo){setPage(true);document.getElementById('mode').hidden=true}},8000);
+</script>
 
-      <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false">☰</button>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const canvas=document.getElementById('world');
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x071838);
+scene.fog=new THREE.Fog(0x071838,45,95);
+const camera=new THREE.PerspectiveCamera(45,1,.1,200);
+scene.add(new THREE.HemisphereLight(0xdde8ff,0x10204a,1.5));
+const sun=new THREE.DirectionalLight(0xfff0d0,1.8);sun.position.set(12,22,8);scene.add(sun);
 
-      <nav class="nav-links" id="navLinks">
-        <a href="#home">Home</a>
-        <a href="#about">About</a>
-        <a href="#skills">Skills</a>
-        <a href="#projects">Projects</a>
-        <a href="#education">Education</a>
-        <a href="#contact">Contact</a>
-      </nav>
-    </div>
-  </header>
+const mat=(color,extra={})=>new THREE.MeshStandardMaterial({color,roughness:.55,metalness:.15,...extra});
+const gold=mat(0xe7b95a,{metalness:.7,roughness:.35}),black=mat(0x14161d),silver=mat(0xc3ccda,{metalness:.8,roughness:.3});
+function box(w,h,d,m,x,y,z,parent=scene){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);parent.add(o);return o}
+function cyl(r,h,m,x,y,z){const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,20),m);o.position.set(x,y,z);scene.add(o);return o}
 
-  <main>
+/* Silkscreen lettering drawn on a canvas and laid flat on a surface. */
+function label(text,w,d,color='#eef3ff'){
+  const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*d/w);
+  const g=c.getContext('2d');g.fillStyle=color;g.textAlign='center';g.textBaseline='middle';
+  let s=110;do{g.font=`700 ${s}px "Chakra Petch", sans-serif`;s-=4}while(g.measureText(text).width>480&&s>20);
+  g.fillText(text,256,c.height/2);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false}));
+  m.rotation.x=-Math.PI/2;return m;
+}
+await Promise.race([document.fonts.load('700 100px "Chakra Petch"'),new Promise(r=>setTimeout(r,1500))]).catch(()=>{});
 
-    <!-- HOME / HERO -->
-    <section class="container hero" id="home">
-      <div class="hero-copy">
-        <div class="availability"><i></i> Open to learning and collaboration</div>
+const HALF=28;
+box(HALF*2+2,1,HALF*2+2,mat(0x0d2a5c,{roughness:.8}),0,-.5,0);
+for(let i=-HALF;i<=HALF;i+=4)for(let j=-HALF;j<=HALF;j+=4)cyl(.14,.04,gold,i,.02,j);
+const name=label('REJOICE ADEBUKOLA',18,3);name.position.set(0,.05,7);scene.add(name);
 
-        <h1>REJOICE <span>ADEBUKOLA</span></h1>
+const clickable=[];
+function chip(text,x,z,w,d,data,h=1.2){
+  const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+  const body=box(w,h,d,black,0,h/2+.2,0,g);body.userData=data;clickable.push(body);
+  for(let p=-w/2+.5;p<=w/2-.4;p+=.8){box(.3,.2,.7,silver,p,.2,d/2+.25,g);box(.3,.2,.7,silver,p,.2,-d/2-.25,g)}
+  const l=label(text,w*.9,d*.6);l.position.y=h+.22;g.add(l);
+  const dot=new THREE.Mesh(new THREE.CircleGeometry(.18,16),gold);dot.rotation.x=-Math.PI/2;dot.position.set(-w/2+.4,h+.23,-d/2+.4);g.add(dot);
+  return g;
+}
+const places={about:[-13,-7],skills:[13,-7],projects:[0,-17],contact:[14,13]};
+chip('ABOUT ME',...places.about,7,5,{section:'about'});
+chip('SKILLS',...places.skills,7,5,{section:'skills'});
+chip('PROJECTS',...places.projects,8,5,{section:'projects'});
+chip('CONTACT',...places.contact,7,5,{section:'contact'});
+const dock=k=>new THREE.Vector3(places[k][0],0,places[k][1]+4.6);
 
-        <div class="hero-subtitle">Computer Engineer in the Making.</div>
+/* Copper traces from the start point to each chip, with signals travelling on them. */
+const traces=Object.keys(places).map(k=>{
+  const end=dock(k),pts=[new THREE.Vector3(0,0,0),new THREE.Vector3(0,0,end.z),end];
+  for(let i=0;i<2;i++){const a=pts[i],b=pts[i+1];
+    box(Math.abs(b.x-a.x)+.4,.06,Math.abs(b.z-a.z)+.4,gold,(a.x+b.x)/2,.03,(a.z+b.z)/2)}
+  const pulse=new THREE.Mesh(new THREE.SphereGeometry(.28,12,12),new THREE.MeshBasicMaterial({color:0x5ee6ff}));
+  pulse.visible=!calm;scene.add(pulse);return{pts,pulse};
+});
+/* Components scattered on the board. */
+[[-22,6],[-20,8],[22,-17],[20,-19],[-9,18],[-23,-21]].forEach(([x,z],i)=>{cyl(1.1,2.6,mat(i%2?0x2756c9:0x23262f),x,1.3,z);cyl(1,.15,silver,x,2.65,z)});
+[[-7,-6],[8,4],[-18,15],[7,18],[23,2]].forEach(([x,z])=>{box(2.4,.6,.8,mat(0xc9a26b),x,.5,z);[-.7,-.2,.5].forEach((o,i)=>box(.2,.65,.85,mat([0x8b3a1a,0x111111,0xd03030][i]),x+o,.5,z));box(4,.12,.12,silver,x,.2,z)});
+const leds=[[-4,3],[4,3],[-25,-3],[25,-3],[-5,-24],[6,22]].map(([x,z],i)=>cyl(.45,.7,mat(0xff5a5f,{emissive:0xff2030,emissiveIntensity:.6}),x,.35,z));
 
-        <p class="hero-description">
-          Exploring the intersection of hardware, software, engineering
-          research and technological innovation. I am passionate about
-          learning, solving problems and developing ideas into practical solutions.
-        </p>
+/* Each project in projects.json becomes its own chip. */
+loaded.then(list=>list.slice(0,24).forEach((p,i)=>{
+  const col=i%6,row=Math.floor(i/6);
+  chip(String(p.title).slice(0,16).toUpperCase(),(col-2.5)*5,-23.5-row*3.6,4.2,2.4,{project:p},.8);
+}));
 
-        <div class="hero-actions">
-          <a href="#projects" class="button button-primary">Explore My Projects ↗</a>
-          <a href="#contact" class="button button-outline">Contact Me →</a>
-        </div>
+/* The rover you drive. */
+const rover=new THREE.Group();scene.add(rover);
+box(1.5,.45,2,mat(0x5ee6ff,{emissive:0x1b8aa8,emissiveIntensity:.5}),0,.7,0,rover);
+box(.9,.35,.9,silver,0,1.05,.15,rover);
+const wheels=[];
+[[-.9,-.65],[.9,-.65],[-.9,.65],[.9,.65]].forEach(([x,z])=>{const w=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,.3,16),black);w.rotation.z=Math.PI/2;w.position.set(x,.45,z);rover.add(w);wheels.push(w)});
+const glow=new THREE.PointLight(0x5ee6ff,18,10);glow.position.y=2;rover.add(glow);
+rover.rotation.y=Math.PI;
 
-        <div class="hero-tags">
-          <span class="tag">Computer Engineering</span>
-          <span class="tag">Python</span>
-          <span class="tag">MATLAB</span>
-          <span class="tag">Embedded Systems</span>
-        </div>
-      </div>
+let target=null,arriving=null,near=null,zoom=1;
+window.goTo=k=>{panel.hidden=true;if(calm){rover.position.copy(dock(k));near=k;openSection(k);return}target=dock(k);arriving=()=>{near=k;openSection(k)}};
+clearTimeout(fallback);
 
-      <div class="portrait-wrap">
-        <div class="portrait-glow"></div>
-        <div class="orbit"><span class="orbit-dot"></span></div>
-        <div class="orbit two"></div>
+const keys=new Set();
+const codes={KeyW:'u',ArrowUp:'u',KeyS:'d',ArrowDown:'d',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r'};
+addEventListener('keydown',e=>{const k=codes[e.code];if(k&&page.hidden&&!panel.contains(document.activeElement)){keys.add(k);e.preventDefault()}});
+addEventListener('keyup',e=>keys.delete(codes[e.code]));
+addEventListener('blur',()=>keys.clear());
 
-        <div class="portrait-card">
-          <div class="portrait-fallback" id="portraitFallback">
-            <strong>RA</strong>
-            <small>Add your photograph as profile.jpg</small>
-          </div>
-          <img src="profile.jpg" alt="Portrait of Rejoice Adebukola" id="portraitImage">
-        </div>
+const ray=new THREE.Raycaster(),ground=new THREE.Plane(new THREE.Vector3(0,1,0),0);
+let down=null;
+canvas.addEventListener('pointerdown',e=>down={x:e.clientX,y:e.clientY});
+canvas.addEventListener('pointerup',e=>{
+  if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>12)return;
+  ray.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1),camera);
+  const hit=ray.intersectObjects(clickable)[0];panel.hidden=true;
+  if(hit){const u=hit.object.userData;
+    if(u.section)window.goTo(u.section);
+    else{const p=hit.object.parent.position;target=new THREE.Vector3(p.x,0,p.z+2.8);arriving=()=>openProject(u.project);if(calm){rover.position.copy(target)}}
+    return}
+  const at=ray.ray.intersectPlane(ground,new THREE.Vector3());
+  if(at){target=at;arriving=null}
+});
+canvas.addEventListener('wheel',e=>zoom=THREE.MathUtils.clamp(zoom+e.deltaY*.001,.6,1.8),{passive:true});
 
-        <div class="location-chip">📍 OAU · Nigeria</div>
-      </div>
-    </section>
+function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
 
-
-  <!__ABOUT__>
-  <section class="section" 
-id="about">
-      <div class="container reveal">
-        <div class="section-label">A little about me</div>
-        <h2 class="section-heading">Curious Mind. <span>Engineering Vision.</span></h2>
-        <p class="section-intro">
-          I am a Part 1 Computer Engineering student at Obafemi Awolowo
-          University, building my knowledge and technical capabilities
-          one step at a time.
-        </p>
-
-        <div class="about-grid">
-          <article class="glass-card">
-            <h3>Who Am I?</h3>
-            <p>
-              I have a deep interest in computing, engineering research and
-              the development of innovative technological solutions to
-              real-world challenges.
-            </p>
-            <br>
-            <p>
-              My interests lie at the intersection of hardware and software,
-              particularly embedded systems, computational engineering,
-              intelligent technologies and computer-based problem-solving.
-            </p>
-            <br>
-            <p>
-              I value intellectual curiosity, analytical thinking,
-              collaboration and the discipline required to transform
-              theoretical knowledge into practical solutions.
-            </p>
-          </article>
-
-          <article class="glass-card">
-            <h3>What Drives Me</h3>
-            <div class="focus-list">
-              <div class="focus-item"><span class="focus-icon">⌘</span> Analytical problem-solving</div>
-              <div class="focus-item"><span class="focus-icon">⌁</span> Engineering innovation</div>
-              <div class="focus-item"><span class="focus-icon">⌘</span> Research and discovery</div>
-              <div class="focus-item"><span class="focus-icon">◈</span> Hardware-software integration</div>
-              <div
-class="focus-item"><span class="focus-icon">↗</span> Continuous learning</div>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- SKILLS -->
-    <section class="section" id="skills">
-      <div class="container reveal">
-        <div class="section-label">My technical interests</div>
-        <h2 class="section-heading">Exploring the <span>Technology Landscape.</span></h2>
-        <p class="section-intro">
-          Areas I am studying, developing and exploring as I grow
-          in Computer Engineering.
-        </p>
-
-        <div class="skills-grid">
-          <div class="skill-card">
-            <div class="skill-icon">🐍</div>
-            <strong>Python</strong>
-            <small>Programming</small>
-          </div>
-
-          <div class="skill-card">
-            <div class="skill-icon">📊</div>
-            <strong>MATLAB</strong>
-            <small>Computational tools</small>
-          </div>
-
-          <div class="skill-card">
-            <div class="skill-icon">⚙️</div>
-            <strong>Embedded Systems</strong>
-            <small>Hardware and software</small>
-          </div>
-          <div class="skill-card">
-            <div class="skill-icon">🔬</div>
-            <strong>Engineering Research</strong>
-            <small>Learning and exploration</small>
-          </div>
-
-          <div class="skill-card">
-            <div class="skill-icon">🔗</div>
-            <strong>Hardware + Software</strong>
-            <small>Systems integration</small>
-          </div>
-
-          <div class="skill-card">
-            <div class="skill-icon">🚀</div>
-            <strong>Innovation</strong>
-            <small>Technology exploration</small>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- PROJECTS -->
-    <section class="section" id="projects">
-      <div class="container reveal">
-        <div class="section-label">What I am building</div>
-        <h2 class="section-heading">Featured <span>Projects.</span></h2>
-        <p class="section-intro">
-          A record of my practical work and experiments as I develop
-          my engineering and technology skills.
-        </p>
-
-        <div class="projects-grid">
-          <article class="project-card">
-            <div class="project-art">📚</div>
-            <div class="project-content">
-              <span class="status">In progress</span>
-              <h3>Personal Study App</h3>
-              <p>
-                A study-support application I am developing with AppSheet
-                to organise learning resources and support my study activities.
-              </p>
-              <span class="tag">AppSheet</span>
-            </div>
-          </article>
-
-          <article 
-class="project-card">
-          <div class="project-art">⚡</div>
-            <div class="project-content">
-              <span class="status">Growing portfolio</span>
-              <h3>Engineering Projects</h3>
-              <p>
-                This section will document my future programming exercises,
-                engineering experiments, research and practical builds as
-                I complete them.
-              </p>
-              <span class="tag">Learning and development</span>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-
-   <!-- EDUCATION -->
-    <section class="section" id="education">
-      <div class="container reveal">
-        <div class="section-label">Academic background</div>
-        <h2 class="section-heading">My <span>Education.</span></h2>
-        <p class="section-intro">
-          Building a strong foundation in engineering, mathematics
-          and computing.
-        </p>
-
-        <div class="education-card">
-          <div class="education-symbol">🎓</div>
-          <div>
-            <h3>Obafemi Awolowo University (OAU)</h3>
-            <p>Computer Engineering</p>
-            <p>Part 1 Student · Ile-Ife, Osun State, Nigeria</p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- INTERESTS -->
-    <section class="section">
-      <div class="container reveal">
-        <div class="section-label">Beyond the classroom</div>
-        <h2 class="section-heading">Research & <span>Areas of Interest.</span></h2>
-        <p class="section-intro">
-          I am interested in opportunities that encourage learning,
-          collaboration, discovery and meaningful technological progress.
-        </p>
-
-        <div class="interest-box">
-          <span>Embedded Systems</span>
-          <span>Computational Engineering</span>
-          <span>Intelligent Technologies</span>
-          <span>Engineering Research</span>
-          <span>Programming</span>
-          <span>Technological Innovation</span>
-          <span>Hardware-Software Integration</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- CONTACT -->
-    <section class="section"
-id="contact">
-      <div class="container reveal">
-        <div class="contact-panel">
-          <div class="section-label">Let's connect</div>
-          <h2>Have an Idea? <span>Let's Talk.</span></h2>
-          <p>
-            I welcome meaningful connections, research opportunities,
-            engineering projects and collaborations that promote learning
-            and innovation.
-          </p>
-
-          <div class="social-links">
-            
-            <a href="https://www.linkedin.com/in/rejoice-adebukola-b146a0454" target="_blank" rel="noopener noreferrer">in &nbsp; LinkedIn</a>
-
-            <!-- This links to your GitHub username -->
-            <a href="https://github.com/rejoiceadebukola1234-bit" target="_blank" rel="noopener noreferrer">◈ &nbsp; GitHub</a>
-
-   <a href="mailto: rejoiceadebukola1234@gmail.com">✉ &nbsp; Email Me</a>
-          </div>
-        </div>
-      </div>
-    </section>
-
- <!-- RESEARCH AND INNOVATION -->
-<section class="section" id="research">
-  <div class="container reveal">
-
-    <div class="section-label">Beyond the classroom</div>
-
-    <h2 class="section-heading">
-      Research & <span>Innovation.</span>
-    </h2>
-
-    <p class="section-intro">
-      Exploring emerging technologies and engineering concepts
-      that can contribute to solving real-world problems.
-    </p>
-
-    <div class="projects-grid">
-
-      <article class="glass-card">
-        <div class="skill-icon">⚡</div>
-        <h3>Embedded Systems</h3>
-        <p>
-          Exploring the integration of hardware and software
-          to develop intelligent electronic systems.
-        </p>
-      </article>
-
-      <article class="glass-card">
-        <div class="skill-icon">🧠</div>
-        <h3>Computational Engineering</h3>
-        <p>
-          Developing mathematical and computational approaches
-          to engineering problems.
-        </p>
-      </article>
-
-      <article class="glass-card">
-        <div class="skill-icon">🤖</div>
-        <h3>Intelligent Technologies</h3>
-        <p>
-          Learning about emerging intelligent systems
-          and their technological applications.
-        </p>
-      </article>
-
-      <article class="glass-card">
-        <div class="skill-icon">🔬</div>
-        <h3>Engineering Research</h3>
-        <p>
-          Building research skills and exploring ideas
-          that can lead to meaningful innovation.
-        </p>
-      </article>
-
-    </div>
-  </div>
-</section>
-</main>
-
-  <!-- FOOTER -->
-  <footer>
-    <div class="container footer-inner">
-      <div>
-        <div class="footer-name">REJOICE ADEBUKOLA</div>
-        <span>Learn · Build · Innovate</span>
-      </div>
-      <div>© <span id="year"></span> Rejoice Adebukola. All rights reserved.</div>
-    </div>
-  </footer>
-
-  <a href="#home" class="back-top" aria-label="Back to top">↑</a>
-
-  <script>
-    // Mobile navigation menu
-    const menuToggle = document.getElementById("menuToggle");
-    const navLinks = document.getElementById("navLinks");
-
-    menuToggle.addEventListener("click", () => {
-      const opened = navLinks.classList.toggle("open");
-      menuToggle.setAttribute("aria-expanded", opened);
-      menuToggle.textContent = opened ? "✕" : "☰";
-    });
-
-// Close mobile menu after selecting a section
-    navLinks.querySelectorAll("a").forEach(link => {
-      link.addEventListener("click", () => {
-        navLinks.classList.remove("open");
-        menuToggle.setAttribute("aria-expanded", "false");
-        menuToggle.textContent = "☰";
-      });
-    });
-
-    // Show personal photo when profile.jpg is uploaded
-    const portraitImage = document.getElementById("portraitImage");
-    const portraitFallback = document.getElementById("portraitFallback");
-
-    portraitImage.addEventListener("load", () => {
-      portraitImage.style.opacity = "1";
-      portraitFallback.style.display = "none";
-    });
-
-    portraitImage.addEventListener("error", () => {
-      portraitImage.style.display = "none";
-      portraitFallback.style.display = "grid";
-    });
-
-    // Reveal sections while scrolling
-    const revealObserver = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("visible");
-          revealObserver.unobserve(entry.target);
-        }
-        });
-    }, { threshold: 0.12 });
-
-    document.querySelectorAll(".reveal").forEach(element => {
-      revealObserver.observe(element);
-    });
-
-    // Automatically update the copyright year
-    document.getElementById("year").textContent = new Date().getFullYear();
-  </script>
-
+const clock=new THREE.Clock(),look=new THREE.Vector3(),dir=new THREE.Vector3();
+let first=true;
+renderer.setAnimationLoop(()=>{
+  const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+  dir.set((keys.has('r')?1:0)-(keys.has('l')?1:0),0,(keys.has('d')?1:0)-(keys.has('u')?1:0));
+  let step=14*dt;
+  if(dir.lengthSq()){target=arriving=null;dir.normalize()}
+  else if(target){dir.subVectors(target,rover.position).setY(0);const dist=dir.length();
+    if(dist<.15){target=null;dir.set(0,0,0);const a=arriving;arriving=null;a&&a()}else{step=Math.min(step,dist);dir.normalize()}}
+  if(dir.lengthSq()){
+    rover.position.addScaledVector(dir,step);
+    rover.position.x=THREE.MathUtils.clamp(rover.position.x,-HALF,HALF);
+    rover.position.z=THREE.MathUtils.clamp(rover.position.z,-HALF,HALF);
+    rover.rotation.y=Math.atan2(dir.x,dir.z);wheels.forEach(w=>w.rotation.x+=step*2.5);
+    if(keys.size){const k=Object.keys(places).find(k=>rover.position.distanceTo(dock(k))<2.2)||null;
+      if(k&&k!==near)openSection(k);near=k}
+  }
+  if(!calm){traces.forEach(({pts,pulse},i)=>{const u=(t*.35+i*.23)%1,s=u<.5?0:1;pulse.position.lerpVectors(pts[s],pts[s+1],u*2-s).y=.25});
+    leds.forEach((l,i)=>l.material.emissiveIntensity=.5+.5*Math.sin(t*2+i))}
+  const far=zoom*(camera.aspect<1?1.9:1);
+  const want=new THREE.Vector3(rover.position.x,18*far,rover.position.z+20*far);
+  if(first||calm){camera.position.copy(want);look.copy(rover.position);first=false}
+  else{camera.position.lerp(want,1-Math.exp(-4*dt));look.lerp(rover.position,1-Math.exp(-6*dt))}
+  camera.lookAt(look.x,look.y,look.z-3);
+  renderer.render(scene,camera);
+});
+</script>
 </body>
 </html>
