@@ -53,6 +53,7 @@ img.shot{width:100%;border-radius:6px;margin-bottom:12px}
 #score{font:600 13px var(--body);text-shadow:0 1px 6px var(--deep)}
 @media(pointer:coarse) and (min-width:800px){header,nav,#hint,#mode,#tools,#panel{zoom:1.7}}
 @media(max-width:500px){nav{gap:4px;padding-left:4px;padding-right:4px}nav button{padding:9px 6px;font-size:12px}}
+#tools a.btn{padding:7px 11px;font-size:13px}
 </style>
 </head>
 <body>
@@ -63,7 +64,7 @@ img.shot{width:100%;border-radius:6px;margin-bottom:12px}
 </header>
 <div id="hint">Tap the board to drive, or use arrow keys / WASD. Drive to a chip to open it.</div>
 <main id="page" hidden><div></div></main>
-<div id="tools"><button id="tour" hidden>Take the tour</button><button id="share">Share</button><button id="sound" hidden>Sound: off</button><button id="theme" hidden>Light board</button><button id="boost" hidden>Boost: off</button><span id="score" role="status"></span></div>
+<div id="tools"><button id="tour" hidden>Take the tour</button><button id="share">Share</button><a class="btn" href="cv.pdf" download="Rejoice Adebukola CV.pdf">Download CV</a><button id="sound" hidden>Sound: off</button><button id="theme" hidden>Light board</button><button id="boost" hidden>Boost: off</button><span id="score" role="status"></span></div>
 <button id="mode">Read as a page</button>
 <nav aria-label="Sections">
   <button data-go="about">About</button><button data-go="skills">Skills</button><button data-go="education">Education</button>
@@ -109,6 +110,7 @@ const sections={
     const l=el('div','',{class:'links'});
     l.append(link('Send email','mailto:rejoiceadebukola1234@gmail.com'),link('Call','tel:+2349035437621'),
       link('LinkedIn','https://www.linkedin.com/in/rejoice-adebukola-b146a0454'),link('GitHub','https://github.com/rejoiceadebukola1234-bit'));
+    l.append(el('a','Download CV',{href:'cv.pdf',class:'btn',download:'Rejoice Adebukola CV.pdf'}));
     b.append(l)}}
 };
 const panel=document.getElementById('panel'),content=document.getElementById('content'),page=document.getElementById('page');
