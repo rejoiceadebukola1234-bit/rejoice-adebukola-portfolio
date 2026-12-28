@@ -52,6 +52,7 @@ img.shot{width:100%;border-radius:6px;margin-bottom:12px}
 @media(max-width:700px){#tools{top:112px}#panel{z-index:5}}
 #score{font:600 13px var(--body);text-shadow:0 1px 6px var(--deep)}
 @media(pointer:coarse) and (min-width:800px){header,nav,#hint,#mode,#tools,#panel{zoom:1.7}}
+@media(max-width:500px){nav{gap:4px;padding-left:4px;padding-right:4px}nav button{padding:9px 6px;font-size:12px}}
 </style>
 </head>
 <body>
@@ -65,7 +66,7 @@ img.shot{width:100%;border-radius:6px;margin-bottom:12px}
 <div id="tools"><button id="tour" hidden>Take the tour</button><button id="share">Share</button><button id="sound" hidden>Sound: off</button><button id="theme" hidden>Light board</button><button id="boost" hidden>Boost: off</button><span id="score" role="status"></span></div>
 <button id="mode">Read as a page</button>
 <nav aria-label="Sections">
-  <button data-go="about">About</button><button data-go="skills">Skills</button>
+  <button data-go="about">About</button><button data-go="skills">Skills</button><button data-go="education">Education</button>
   <button data-go="projects">Projects</button><button data-go="contact">Contact</button>
 </nav>
 <aside id="panel" hidden aria-live="polite"><button id="close">Close</button><div id="content"></div></aside>
@@ -97,6 +98,9 @@ const sections={
   skills:{title:'Skills',build:b=>{
     [['Programming languages','Python, MATLAB and C++.'],['Embedded systems','Making software control physical devices.'],['Hardware','Circuits, components and how they fit together.'],['Engineering research','Exploring computational engineering and intelligent technologies.']]
     .forEach(([h,t])=>b.append(el('h3',h),el('p',t)))}},
+  education:{title:'Education',build:b=>{
+    b.append(el('h3','Obafemi Awolowo University'),el('p','Computer Engineering, Part 1. Ile-Ife, Osun State, Nigeria.'),
+      el('h3','Research interests'),el('p','Embedded systems, computational engineering, intelligent technologies and hardware-software integration.'))}},
   projects:{title:'Projects',build:b=>{
     if(!projects.length)b.append(el('p','No projects are on the board yet. New ones will appear here as chips.'));
     projects.forEach(p=>b.append(projectNode(p)))}},
@@ -181,10 +185,11 @@ function chip(text,x,z,w,d,data,h=1.2){
   const dot=new THREE.Mesh(new THREE.CircleGeometry(.18,16),gold);dot.rotation.x=-Math.PI/2;dot.position.set(-w/2+.4,h+.23,-d/2+.4);g.add(dot);
   return g;
 }
-const places={about:[-13,-7],skills:[13,-7],projects:[0,-17],contact:[14,13]};
+const places={about:[-13,-7],skills:[13,-7],projects:[0,-17],contact:[14,13],education:[-12,13]};
 chip('ABOUT ME',...places.about,7,5,{section:'about'});
 chip('SKILLS',...places.skills,7,5,{section:'skills'});
 chip('PROJECTS',...places.projects,8,5,{section:'projects'});
+chip('EDUCATION',...places.education,7,5,{section:'education'});
 chip('CONTACT',...places.contact,7,5,{section:'contact'});
 const dock=k=>new THREE.Vector3(places[k][0],0,places[k][1]+4.6);
 
@@ -222,7 +227,7 @@ const tourBtn=document.getElementById('tour'),score=document.getElementById('sco
 let timer=null,touring=false;
 window.stopTour=()=>{if(!touring)return;touring=false;clearTimeout(timer);target=arriving=null;tourBtn.textContent='Take the tour'};
 function leg(i){
-  const order=['about','skills','projects','contact'];
+  const order=['about','skills','education','projects','contact'];
   if(i>=order.length){window.stopTour();return}
   const k=order[i];panel.hidden=true;
   const done=()=>{near=k;openSection(k);timer=setTimeout(()=>leg(i+1),6000)};
@@ -233,7 +238,7 @@ tourBtn.onclick=()=>{if(touring){window.stopTour();return}touring=true;tourBtn.t
 document.querySelectorAll('[data-go],#close').forEach(b=>b.addEventListener('click',()=>window.stopTour()));
 addEventListener('keydown',e=>{if(e.key==='Escape')window.stopTour()});
 /* Mini-game: collect the glowing signals. */
-const bits=[[-6,-2],[6,-2],[-19,-14],[19,-12],[-23,9],[23,9],[-8,12],[0,22]].map(([x,z])=>{
+const bits=[[-6,-2],[6,-2],[-19,-14],[19,-12],[-23,9],[23,9],[-5,15],[0,22]].map(([x,z])=>{
   const b=new THREE.Mesh(new THREE.OctahedronGeometry(.6),mat(0x5ee6ff,{emissive:0x2ab8d8,emissiveIntensity:.9}));b.position.set(x,1,z);scene.add(b);return b});
 /* Sound, board colour and boost. Sound stays off until the visitor turns it on. */
 let audio=null,sound=false,boost=false,light=false;const sparks=[];
