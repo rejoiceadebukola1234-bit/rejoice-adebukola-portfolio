@@ -1,1 +1,18 @@
-[]
+[
+  {
+    "title": "Personal Study App",
+    "name": "Personal Study App",
+    "description": "In progress. An AppSheet app for organising my learning resources and supporting my study.",
+    "desc": "In progress. An AppSheet app for organising my learning resources and supporting my study.",
+    "url": "",
+    "link": ""
+  },
+  {
+    "title": "Portfolio Website",
+    "name": "Portfolio Website",
+    "description": "A portfolio with a drivable circuit board and a page view.",
+    "desc": "A portfolio with a drivable circuit board and a page view.",
+    "url": "https://github.com/rejoiceadebukola1234-bit/rejoice-adebukola-portfolio",
+    "link": "https://github.com/rejoiceadebukola1234-bit/rejoice-adebukola-portfolio"
+  }
+]
