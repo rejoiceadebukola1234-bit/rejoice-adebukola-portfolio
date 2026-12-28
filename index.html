@@ -48,7 +48,8 @@ img.shot{width:100%;border-radius:6px;margin-bottom:12px}
 #page section{margin-top:44px}
 @media(max-width:700px){#panel{left:10px;right:10px;width:auto;top:auto;height:58%;bottom:72px}header p{font-size:14px}}
 #tools{position:fixed;right:14px;top:14px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
-@media(max-width:700px){#tools{top:118px}}
+#tools button{padding:7px 11px;font-size:13px}
+@media(max-width:700px){#tools{top:112px}#panel{z-index:5}}
 #score{font:600 13px var(--body);text-shadow:0 1px 6px var(--deep)}
 @media(pointer:coarse) and (min-width:800px){header,nav,#hint,#mode,#tools,#panel{zoom:1.7}}
 </style>
@@ -61,7 +62,7 @@ img.shot{width:100%;border-radius:6px;margin-bottom:12px}
 </header>
 <div id="hint">Tap the board to drive, or use arrow keys / WASD. Drive to a chip to open it.</div>
 <main id="page" hidden><div></div></main>
-<div id="tools"><button id="tour" hidden>Take the tour</button><button id="share">Share</button><span id="score" role="status"></span></div>
+<div id="tools"><button id="tour" hidden>Take the tour</button><button id="share">Share</button><button id="sound" hidden>Sound: off</button><button id="theme" hidden>Light board</button><button id="boost" hidden>Boost: off</button><span id="score" role="status"></span></div>
 <button id="mode">Read as a page</button>
 <nav aria-label="Sections">
   <button data-go="about">About</button><button data-go="skills">Skills</button>
@@ -84,6 +85,7 @@ function projectNode(p){
   const l=el('div','',{class:'links'});
   if(safe(p.live))l.append(link('Open project',p.live));
   if(safe(p.code))l.append(link('View code',p.code));
+  if(p.id){const c=el('button','Copy project link');c.onclick=()=>navigator.clipboard.writeText(location.origin+location.pathname+'#project-'+p.id).then(()=>c.textContent='Link copied').catch(()=>c.textContent='Could not copy');l.append(c)}
   d.append(l);return d;
 }
 const sections={
@@ -128,7 +130,8 @@ document.getElementById('share').onclick=async e=>{
   catch(err){if(err.name!=='AbortError')b.textContent='Copy the address bar link'}
 };
 const loaded=fetch('projects.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).catch(()=>[])
-  .then(d=>{projects=Array.isArray(d)?d.filter(p=>p&&p.title):[];if(!page.hidden)renderPage();return projects});
+  .then(d=>{projects=Array.isArray(d)?d.filter(p=>p&&p.title):[];
+    const linked=projects.find(p=>'#project-'+p.id===location.hash);if(linked)openProject(linked);if(!page.hidden)renderPage();return projects});
 /* If 3D never starts (old phone, blocked CDN), show the plain page. */
 const fallback=setTimeout(()=>{if(!window.goTo){setPage(true);document.getElementById('mode').hidden=true}},8000);
 </script>
@@ -232,6 +235,18 @@ addEventListener('keydown',e=>{if(e.key==='Escape')window.stopTour()});
 /* Mini-game: collect the glowing signals. */
 const bits=[[-6,-2],[6,-2],[-19,-14],[19,-12],[-23,9],[23,9],[-8,12],[0,22]].map(([x,z])=>{
   const b=new THREE.Mesh(new THREE.OctahedronGeometry(.6),mat(0x5ee6ff,{emissive:0x2ab8d8,emissiveIntensity:.9}));b.position.set(x,1,z);scene.add(b);return b});
+/* Sound, board colour and boost. Sound stays off until the visitor turns it on. */
+let audio=null,sound=false,boost=false,light=false;const sparks=[];
+const beep=(f,at=0)=>{if(!sound)return;const o=audio.createOscillator(),v=audio.createGain(),n=audio.currentTime+at;o.type='triangle';o.frequency.value=f;v.gain.setValueAtTime(.12,n);v.gain.exponentialRampToValueAtTime(.001,n+.18);o.connect(v).connect(audio.destination);o.start(n);o.stop(n+.2)};
+const toggle=(id,fn)=>{const b=document.getElementById(id);b.hidden=false;b.onclick=()=>fn(b)};
+toggle('sound',b=>{sound=!sound;if(sound){audio=audio||new AudioContext();audio.resume();beep(660)}b.textContent='Sound: '+(sound?'on':'off')});
+toggle('boost',b=>{boost=!boost;beep(boost?880:440);b.textContent='Boost: '+(boost?'on':'off')});
+toggle('theme',b=>{light=!light;scene.background.set(light?0x2d5f9e:0x071838);scene.fog.color.copy(scene.background);sun.intensity=light?3:1.8;renderer.toneMappingExposure=light?1.4:1;renderer.toneMapping=light?THREE.LinearToneMapping:THREE.NoToneMapping;b.textContent=light?'Dark board':'Light board'});
+function celebrate(){
+  [523,659,784,1047].forEach((f,i)=>beep(f,i*.15));if(calm)return;
+  for(let i=0;i<120;i++){const m=new THREE.Mesh(new THREE.BoxGeometry(.3,.3,.3),new THREE.MeshBasicMaterial({color:[0x5ee6ff,0xe7b95a,0xff5a5f,0xeef3ff][i%4]}));
+    m.position.copy(rover.position).y=1;m.userData={v:new THREE.Vector3((Math.random()-.5)*12,6+Math.random()*10,(Math.random()-.5)*12),life:2.5};scene.add(m);sparks.push(m)}
+}
 let got=0;score.textContent='Signals 0 of '+bits.length;
 window.goTo=k=>{window.stopTour();panel.hidden=true;if(calm){rover.position.copy(dock(k));near=k;openSection(k);return}target=dock(k);arriving=()=>{near=k;openSection(k)}};
 clearTimeout(fallback);
@@ -266,7 +281,8 @@ let first=true;
 renderer.setAnimationLoop(()=>{
   const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
   dir.set((keys.has('r')?1:0)-(keys.has('l')?1:0),0,(keys.has('d')?1:0)-(keys.has('u')?1:0));
-  let step=14*dt;
+  let step=(boost?26:14)*dt;
+  for(let i=sparks.length-1;i>=0;i--){const m=sparks[i],u=m.userData;u.v.y-=14*dt;m.position.addScaledVector(u.v,dt);m.rotation.x+=dt*5;if((u.life-=dt)<0){scene.remove(m);m.geometry.dispose();m.material.dispose();sparks.splice(i,1)}}
   if(dir.lengthSq()){target=arriving=null;dir.normalize()}
   else if(target){dir.subVectors(target,rover.position).setY(0);const dist=dir.length();
     if(dist<.15){target=null;dir.set(0,0,0);const a=arriving;arriving=null;a&&a()}else{step=Math.min(step,dist);dir.normalize()}}
@@ -281,7 +297,7 @@ renderer.setAnimationLoop(()=>{
   if(!calm){traces.forEach(({pts,pulse},i)=>{const u=(t*.35+i*.23)%1,s=u<.5?0:1;pulse.position.lerpVectors(pts[s],pts[s+1],u*2-s).y=.25});
     leds.forEach((l,i)=>l.material.emissiveIntensity=.5+.5*Math.sin(t*2+i))}
   bits.forEach(b=>{if(!b.visible)return;if(!calm){b.rotation.y+=dt*2;b.position.y=1+.25*Math.sin(t*3+b.position.x)}
-    if(Math.hypot(b.position.x-rover.position.x,b.position.z-rover.position.z)<1.5){b.visible=false;got++;
+    if(Math.hypot(b.position.x-rover.position.x,b.position.z-rover.position.z)<1.5){b.visible=false;got++;beep(500+got*80);if(got===bits.length)celebrate();
       score.textContent=got===bits.length?'All signals collected. Thanks for exploring!':'Signals '+got+' of '+bits.length}});
   const far=zoom*(camera.aspect<1?1.9:1);
   const want=new THREE.Vector3(rover.position.x,18*far,rover.position.z+20*far);
