@@ -1,7 +1,5 @@
-// Portfolio add-ons. Edit the two lists below with your real information.
+// Portfolio add-ons.
 const EMAIL = 'rejoiceadebukola1234@gmail.com';
-// Example: { date: 'December 2026', text: 'Launched my portfolio' }
-const BUILD_LOG = [];
 
 (() => {
   const el = (tag, props = {}, ...kids) => {
@@ -36,15 +34,6 @@ const BUILD_LOG = [];
   });
 
   const contact = document.getElementById('contact');
-
-  // Build log (only appears once you add entries)
-  if (BUILD_LOG.length) {
-    const list = el('ul', {}, ...BUILD_LOG.map(i =>
-      el('li', {}, el('strong', { textContent: i.date }), ' ' + i.text)));
-    const log = el('section', { id: 'log', className: 'ra-box' },
-      el('h2', { textContent: 'Build log' }), list);
-    contact ? contact.before(log) : document.body.append(log);
-  }
 
   // Contact form and copy email
   if (contact) {

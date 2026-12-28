@@ -52,7 +52,7 @@ img.shot{width:100%;border-radius:6px;margin-bottom:12px}
 @media(max-width:700px){#tools{top:112px}#panel{z-index:5}}
 #score{font:600 13px var(--body);text-shadow:0 1px 6px var(--deep)}
 @media(pointer:coarse) and (min-width:800px){header,nav,#hint,#mode,#tools,#panel{zoom:1.7}}
-@media(max-width:500px){nav{gap:4px;padding-left:4px;padding-right:4px}nav button{padding:9px 6px;font-size:12px}}
+@media(max-width:500px){nav{gap:3px;padding-left:3px;padding-right:3px}nav button{padding:9px 5px;font-size:12px}}
 #tools a.btn{padding:7px 11px;font-size:13px}
 #extra{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
 #intro p{min-height:3.2em}
@@ -75,11 +75,11 @@ input,textarea{display:block;width:100%;margin:8px 0;padding:10px;font:inherit;c
 </header>
 <div id="hint">Tap the board to drive, or use arrow keys / WASD. Drive to a chip to open it.</div>
 <main id="page" hidden><div></div></main>
-<div id="tools"><button id="menu" aria-expanded="false">Controls</button><div id="extra" hidden><button id="jump" hidden>Jump</button><button id="view" hidden>Chase camera</button><button id="tour" hidden>Take the tour</button><button id="share">Share</button><a class="btn" href="cv.pdf" download="Rejoice Adebukola CV.pdf">Download CV</a><button id="sound" hidden>Sound: off</button><button id="theme" hidden>Light board</button><button id="boost" hidden>Boost: off</button></div><span id="score" role="status"></span></div>
+<div id="tools"><button id="menu" aria-expanded="false">Controls</button><div id="extra" hidden><button id="jump" hidden>Jump</button><button id="view" hidden>Chase camera</button><button id="tour" hidden>Take the tour</button><button id="logbtn">Build log</button><button id="share">Share</button><a class="btn" href="cv.pdf" download="Rejoice Adebukola CV.pdf">Download CV</a><button id="sound" hidden>Sound: off</button><button id="theme" hidden>Light board</button><button id="boost" hidden>Boost: off</button></div><span id="score" role="status"></span></div>
 <button id="mode">Read as a page</button>
 <nav aria-label="Sections">
   <button data-go="about">About</button><button data-go="skills">Skills</button><button data-go="education">Education</button>
-  <button data-go="projects">Projects</button><button data-go="contact">Contact</button>
+  <button data-go="projects">Projects</button><button data-go="arcade">Play</button><button data-go="contact">Contact</button>
 </nav>
 <canvas id="map" width="220" height="220" role="img" aria-label="Mini-map. Tap to drive there." hidden></canvas>
 <div id="stick" hidden aria-hidden="true"><i></i></div>
@@ -90,7 +90,7 @@ input,textarea{display:block;width:100%;margin:8px 0;padding:10px;font:inherit;c
 const el=(t,text,attrs={})=>{const n=document.createElement(t);if(text)n.textContent=text;for(const k in attrs)n.setAttribute(k,attrs[k]);return n};
 const safe=u=>typeof u==='string'&&/^(https?:\/\/|images\/)/i.test(u);
 const link=(text,href)=>el('a',text,{href,class:'btn',...(href.startsWith('http')?{target:'_blank',rel:'noopener'}:{})});
-let projects=[];
+let projects=[],updates=[];
 function projectNode(p){
   const d=el('article','',{class:'project'});
   d.append(el('h3',p.title));
@@ -118,6 +118,12 @@ const sections={
   projects:{title:'Projects',build:b=>{
     if(!projects.length)b.append(el('p','No projects are on the board yet. New ones will appear here as chips.'));
     projects.forEach(p=>b.append(projectNode(p)))}},
+  arcade:{title:'REJ ENGINE',build:b=>{
+    b.append(el('p','A game engine I am building in C++. Its demo runs in the browser: collect the gold cubes and avoid the chasers.'));
+    if(!navigator.gpu)b.append(el('p','This browser does not seem to support WebGPU, so the demo may not start. Try an up-to-date Chrome.'));
+    const l=el('div','',{class:'links'});
+    l.append(link('Play the demo','https://rej-engine.vercel.app/demo/'),link('View code','https://github.com/rejoiceadebukola1234-bit/REJ-ENGINE'));
+    b.append(l)}},
   contact:{title:'Contact',build:b=>{
     b.append(el('p','Email me or call me about projects, research and collaboration.'),el('p','rejoiceadebukola1234@gmail.com'),el('p','09035437621'));
     const l=el('div','',{class:'links'});
@@ -128,7 +134,10 @@ const sections={
     const f=el('form'),n=el('input','',{placeholder:'Your name','aria-label':'Your name',required:''}),m=el('textarea','',{placeholder:'Your message','aria-label':'Your message',rows:'4',required:''});
     f.append(el('h3','Write a message'),n,m,el('button','Open in my email app'));
     f.onsubmit=e=>{e.preventDefault();location.href='mailto:rejoiceadebukola1234@gmail.com?subject='+encodeURIComponent('Portfolio message from '+n.value)+'&body='+encodeURIComponent(m.value)};
-    b.append(f)}}
+    b.append(f)}},
+  log:{title:'Build log',build:b=>{
+    if(!updates.length)b.append(el('p','No updates yet.'));
+    updates.forEach(u=>b.append(el('h3',u.date),el('p',u.text)))}}
 };
 const panel=document.getElementById('panel'),content=document.getElementById('content'),page=document.getElementById('page');
 function openPanel(title,build){content.replaceChildren(el('h2',title));build(content);panel.hidden=false;panel.scrollTop=0}
@@ -159,6 +168,9 @@ document.getElementById('share').onclick=async e=>{
 const loaded=fetch('projects.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).catch(()=>[])
   .then(d=>{projects=Array.isArray(d)?d.filter(p=>p&&p.title):[];
     const linked=projects.find(p=>'#project-'+p.id===location.hash);if(linked)openProject(linked);if(!page.hidden)renderPage();return projects});
+fetch('updates.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).catch(()=>[])
+  .then(d=>{updates=Array.isArray(d)?d.filter(u=>u&&u.text):[];if(!page.hidden)renderPage()});
+document.getElementById('logbtn').onclick=()=>{window.stopTour&&window.stopTour();openSection('log')};
 /* If 3D never starts (old phone, blocked CDN), show the plain page. */
 const fallback=setTimeout(()=>{if(!window.goTo){setPage(true);document.getElementById('mode').hidden=true}},8000);
 </script>
@@ -210,12 +222,13 @@ function chip(text,x,z,w,d,data,h=1.2){
   const dot=new THREE.Mesh(new THREE.CircleGeometry(.18,16),gold);dot.rotation.x=-Math.PI/2;dot.position.set(-w/2+.4,h+.23,-d/2+.4);g.add(dot);
   return g;
 }
-const places={about:[-13,-7],skills:[13,-7],projects:[0,-17],contact:[14,13],education:[-12,13]};
+const places={about:[-13,-7],skills:[13,-7],projects:[0,-17],contact:[14,13],education:[-12,13],arcade:[20,-1]};
 chip('ABOUT ME',...places.about,7,5,{section:'about'});
 chip('SKILLS',...places.skills,7,5,{section:'skills'});
 chip('PROJECTS',...places.projects,8,5,{section:'projects'});
 chip('EDUCATION',...places.education,7,5,{section:'education'});
 chip('CONTACT',...places.contact,7,5,{section:'contact'});
+chip('REJ ENGINE',...places.arcade,7,5,{section:'arcade'},2.2);
 const dock=k=>new THREE.Vector3(places[k][0],0,places[k][1]+4.6);
 
 /* Copper traces from the start point to each chip, with signals travelling on them. */
@@ -266,7 +279,7 @@ map.hidden=stick.hidden=!page.hidden;
 const toMap=v=>(v+HALF)/(HALF*2)*220;
 function drawMap(){
   mg.clearRect(0,0,220,220);mg.font='600 22px sans-serif';mg.textAlign='center';
-  for(const k in places){const [x,z]=places[k];mg.fillStyle='#e7b95a';mg.fillRect(toMap(x)-14,toMap(z)-9,28,18);mg.fillStyle='#eef3ff';mg.fillText(k[0].toUpperCase(),toMap(x),toMap(z)+28)}
+  for(const k in places){const [x,z]=places[k];mg.fillStyle='#e7b95a';mg.fillRect(toMap(x)-14,toMap(z)-9,28,18);mg.fillStyle='#eef3ff';mg.fillText(k==='arcade'?'R':k[0].toUpperCase(),toMap(x),toMap(z)+28)}
   mg.fillStyle='#5ee6ff';mg.beginPath();mg.arc(toMap(rover.position.x),toMap(rover.position.z),8,0,7);mg.fill();
 }
 map.onclick=e=>{const r=map.getBoundingClientRect();window.stopTour();panel.hidden=true;arriving=null;
@@ -280,7 +293,7 @@ stick.onpointermove=e=>{if(joy)steer(e)};
 stick.onpointerup=stick.onpointercancel=release;
 window.stopTour=()=>{if(!touring)return;touring=false;clearTimeout(timer);target=arriving=null;tourBtn.textContent='Take the tour'};
 function leg(i){
-  const order=['about','skills','education','projects','contact'];
+  const order=['about','skills','education','projects','arcade','contact'];
   if(i>=order.length){window.stopTour();return}
   const k=order[i];panel.hidden=true;
   const done=()=>{near=k;openSection(k);timer=setTimeout(()=>leg(i+1),6000)};

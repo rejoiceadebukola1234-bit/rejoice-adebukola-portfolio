@@ -38,6 +38,11 @@ li{margin-top:8px}li button{margin:0 0 0 8px;padding:4px 10px}
     <label>Screenshot (optional, under 1 MB)<input id="image" type="file" accept="image/png,image/jpeg,image/webp"></label>
     <button id="save">Publish project</button><button type="button" id="cancel">Clear</button>
   </form>
+  <h2>Build log</h2><ul id="updates"></ul>
+  <form id="logform">
+    <label>What did you build or learn?<textarea id="logtext" rows="3" maxlength="400" required></textarea></label>
+    <button id="logsave">Post update</button>
+  </form>
   <button id="out">Sign out</button>
 </section>
 <p id="status" role="status"></p>
@@ -73,12 +78,38 @@ function draw(){
     li.append(e,d);return li;
   }));
 }
+async function readLog(){
+  try{const f=await api('/contents/updates.json');return{list:JSON.parse(unb64(f.content)),sha:f.sha}}
+  catch(e){if(e.status===404)return{list:[],sha:undefined};throw e}
+}
+async function commitLog(change,message){
+  const cur=await readLog();const next=change(cur.list);
+  await api('/contents/updates.json',{method:'PUT',body:JSON.stringify({message,sha:cur.sha,content:b64(JSON.stringify(next,null,2)+'\n')})});
+  drawLog(next);
+}
+function drawLog(items){
+  $('updates').replaceChildren(...items.map(u=>{
+    const li=document.createElement('li');li.textContent=u.date+': '+u.text;
+    const d=document.createElement('button');d.textContent='Delete';d.onclick=async()=>{if(!confirm('Delete this update?'))return;
+      try{await commitLog(l=>l.filter(x=>x.id!==u.id),'Delete build log update');say('Deleted. The site updates in about a minute.')}catch(err){say(err.message)}};
+    li.append(d);return li;
+  }));
+}
+$('logform').onsubmit=async e=>{
+  e.preventDefault();const text=$('logtext').value.trim();if(!text)return;$('logsave').disabled=true;say('Publishing...');
+  try{
+    const date=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+    await commitLog(l=>[{id:Date.now().toString(36),date,text},...l],'Add build log update');
+    $('logform').reset();say('Published. The site updates in about a minute.');
+  }catch(err){say(err.message)}
+  $('logsave').disabled=false;
+};
 function reset(){editing=-1;$('form').reset();$('heading').textContent='Add a project'}
 $('cancel').onclick=reset;
 async function signIn(){
   say('Signing in...');
   try{const info=await api('');if(!info.permissions||!info.permissions.push)throw new Error('This token cannot write to the repository.');
-    list=(await read()).list;draw();$('login').hidden=true;$('app').hidden=false;say('')}
+    list=(await read()).list;draw();drawLog((await readLog()).list);$('login').hidden=true;$('app').hidden=false;say('')}
   catch(e){say(e.message)}
 }
 $('login').onsubmit=async e=>{e.preventDefault();repo=$('repo').value.trim();token=$('token').value.trim();
