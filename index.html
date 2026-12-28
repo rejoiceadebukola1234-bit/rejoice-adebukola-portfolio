@@ -58,6 +58,7 @@ img.shot{width:100%;border-radius:6px;margin-bottom:12px}
 #intro p{min-height:3.2em}
 input,textarea{display:block;width:100%;margin:8px 0;padding:10px;font:inherit;color:var(--silk);background:var(--deep);border:1px solid var(--gold);border-radius:6px}
 </style>
+<link rel="stylesheet" href="addons/addons.css">
 </head>
 <body>
 <canvas id="world" aria-label="3D circuit board. Use the buttons below to visit each part." tabindex="0"></canvas>
@@ -348,5 +349,6 @@ renderer.setAnimationLoop(()=>{
   renderer.render(scene,camera);
 });
 </script>
+<script src="addons/addons.js" defer></script>
 </body>
 </html>
