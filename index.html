@@ -50,6 +50,7 @@ img.shot{width:100%;border-radius:6px;margin-bottom:12px}
 #tools{position:fixed;right:14px;top:14px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
 #tools button{padding:7px 11px;font-size:13px}
 @media(max-width:700px){#tools{top:112px}#panel{z-index:5}}
+#clock{font:600 16px var(--display);text-shadow:0 1px 6px var(--deep)}
 #score{font:600 13px var(--body);text-shadow:0 1px 6px var(--deep)}
 @media(pointer:coarse) and (min-width:800px){header,nav,#hint,#mode,#tools,#panel{zoom:1.7}}
 @media(max-width:500px){nav{gap:3px;padding-left:3px;padding-right:3px}nav button{padding:9px 5px;font-size:12px}}
@@ -75,7 +76,7 @@ input,textarea{display:block;width:100%;margin:8px 0;padding:10px;font:inherit;c
 </header>
 <div id="hint">Tap the board to drive, or use arrow keys / WASD. Drive to a chip to open it.</div>
 <main id="page" hidden><div></div></main>
-<div id="tools"><button id="menu" aria-expanded="false">Controls</button><div id="extra" hidden><button id="jump" hidden>Jump</button><button id="view" hidden>Chase camera</button><button id="tour" hidden>Take the tour</button><button id="logbtn">Build log</button><button id="share">Share</button><a class="btn" href="cv.pdf" download="Rejoice Adebukola CV.pdf">Download CV</a><button id="sound" hidden>Sound: off</button><button id="theme" hidden>Light board</button><button id="boost" hidden>Boost: off</button></div><span id="score" role="status"></span></div>
+<div id="tools"><button id="menu" aria-expanded="false">Controls</button><div id="extra" hidden><button id="jump" hidden>Jump</button><button id="view" hidden>Chase camera</button><button id="tour" hidden>Take the tour</button><button id="logbtn">Build log</button><button id="share">Share</button><a class="btn" href="cv.pdf" download="Rejoice Adebukola CV.pdf">Download CV</a><button id="sound" hidden>Sound: off</button><button id="theme" hidden>Light board</button><button id="boost" hidden>Boost: off</button></div><span id="score" role="status"></span><button id="race" hidden>Start race</button><span id="clock"></span></div>
 <button id="mode">Read as a page</button>
 <nav aria-label="Sections">
   <button data-go="about">About</button><button data-go="skills">Skills</button><button data-go="education">Education</button>
@@ -320,6 +321,25 @@ function celebrate(){
     m.position.copy(rover.position).y=1;m.userData={v:new THREE.Vector3((Math.random()-.5)*12,6+Math.random()*10,(Math.random()-.5)*12),life:2.5};scene.add(m);sparks.push(m)}
 }
 let got=0;score.textContent='Signals 0 of '+bits.length;
+/* Race mode: all signals against the clock. The best time stays on this device. */
+const raceBtn=document.getElementById('race'),timeText=document.getElementById('clock');
+let raceFrom=null,best=null;
+try{best=Number(localStorage.getItem('bestRace'))||null}catch{}
+const secs=n=>n.toFixed(1)+' s';
+const showBest=()=>timeText.textContent=best?'Best: '+secs(best):'';
+function resetSignals(){got=0;bits.forEach(b=>b.visible=true);score.textContent='Signals 0 of '+bits.length}
+function endRace(){if(raceFrom===null)return;raceFrom=null;raceBtn.textContent='Start race';showBest()}
+function finishRace(){
+  const time=(performance.now()-raceFrom)/1000,record=!best||time<best;raceFrom=null;
+  if(record){best=time;try{localStorage.setItem('bestRace',time)}catch{}}
+  raceBtn.textContent='Race again';timeText.textContent=record?'New best: '+secs(time):secs(time)+' (best '+secs(best)+')';
+}
+raceBtn.hidden=false;showBest();
+raceBtn.onclick=()=>{raceBtn.blur();
+  if(raceFrom!==null){endRace();return}
+  window.stopTour();panel.hidden=true;resetSignals();rover.position.set(0,0,0);target=arriving=near=null;
+  raceFrom=performance.now();raceBtn.textContent='Stop race'};
+document.querySelectorAll('[data-go],#mode,#tour,#logbtn').forEach(b=>b.addEventListener('click',endRace));
 window.goTo=k=>{window.stopTour();panel.hidden=true;if(calm){rover.position.copy(dock(k));near=k;openSection(k);return}target=dock(k);arriving=()=>{near=k;openSection(k)}};
 clearTimeout(fallback);
 
@@ -336,7 +356,7 @@ canvas.addEventListener('pointerup',e=>{window.stopTour();
   if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>12)return;
   ray.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1,-e.clientY/innerHeight*2+1),camera);
   const hit=ray.intersectObjects(clickable)[0];panel.hidden=true;
-  if(hit){const u=hit.object.userData;
+  if(hit&&raceFrom===null){const u=hit.object.userData;
     if(u.section)window.goTo(u.section);
     else{const p=hit.object.parent.position;target=new THREE.Vector3(p.x,0,p.z+2.8);arriving=()=>openProject(u.project);if(calm){rover.position.copy(target)}}
     return}
@@ -365,13 +385,13 @@ renderer.setAnimationLoop(()=>{
     rover.position.z=THREE.MathUtils.clamp(rover.position.z,-HALF,HALF);
     rover.rotation.y=Math.atan2(dir.x,dir.z);wheels.forEach(w=>w.rotation.x+=step*2.5);
     if(keys.size||joy){const k=Object.keys(places).find(k=>rover.position.distanceTo(dock(k))<2.2)||null;
-      if(k&&k!==near)openSection(k);near=k}
+      if(k&&k!==near&&raceFrom===null)openSection(k);near=k}
   }
   if(!calm){traces.forEach(({pts,pulse},i)=>{const u=(t*.35+i*.23)%1,s=u<.5?0:1;pulse.position.lerpVectors(pts[s],pts[s+1],u*2-s).y=.25});
     leds.forEach((l,i)=>l.material.emissiveIntensity=.5+.5*Math.sin(t*2+i))}
   bits.forEach(b=>{if(!b.visible)return;if(!calm){b.rotation.y+=dt*2;b.position.y=1+.25*Math.sin(t*3+b.position.x)}
-    if(Math.hypot(b.position.x-rover.position.x,b.position.z-rover.position.z)<1.5){b.visible=false;got++;beep(500+got*80);if(got===bits.length)celebrate();
-      score.textContent=got===bits.length?'All signals collected. Thanks for exploring!':'Signals '+got+' of '+bits.length}});
+    if(Math.hypot(b.position.x-rover.position.x,b.position.z-rover.position.z)<1.5){b.visible=false;got++;beep(500+got*80);if(got===bits.length){celebrate();if(raceFrom!==null)finishRace()}
+      score.textContent=got===bits.length?'All signals collected!':'Signals '+got+' of '+bits.length}});
   if(rover.position.y>0||vy>0){vy-=26*dt;rover.position.y=Math.max(0,rover.position.y+vy*dt);if(!rover.position.y)vy=0}
   chips.forEach(({g,halo})=>{const n=Math.max(0,1-Math.hypot(g.position.x-rover.position.x,g.position.z-rover.position.z)/11),k=1-Math.exp(-6*dt);
     g.position.y+=((calm?0:n*1.6)-g.position.y)*k;halo.material.opacity+=(n*.35-halo.material.opacity)*k});
@@ -387,6 +407,7 @@ renderer.setAnimationLoop(()=>{
   if(first||calm){camera.position.copy(want);look.copy(rover.position);first=false}
   else{camera.position.lerp(want,1-Math.exp(-4*dt));look.lerp(rover.position,1-Math.exp(-6*dt))}
   camera.lookAt(look.x,look.y,look.z-(chase?0:3));
+  if(raceFrom!==null)timeText.textContent=secs((performance.now()-raceFrom)/1000);
   drawMap();
   renderer.render(scene,camera);
 });
